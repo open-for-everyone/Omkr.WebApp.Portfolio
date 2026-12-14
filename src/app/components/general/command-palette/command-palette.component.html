@@ -9,7 +9,7 @@
 <div class="overlay" *ngIf="open" role="dialog" aria-modal="true" aria-labelledby="cmd-title" tabindex="-1" (click)="onBackdropClick($event)" (keyup.escape)="close()">
   <div class="panel">
     <h2 id="cmd-title" class="visually-hidden">Command palette</h2>
-  <input #commandInput type="text" placeholder="Search commands... (type to filter)" [(ngModel)]="query"
+    <input #commandInput type="text" placeholder="Search commands... (type to filter)" [(ngModel)]="query"
            role="combobox" aria-autocomplete="list" aria-expanded="true"
            aria-controls="cmd-list" [attr.aria-activedescendant]="'cmd-item-' + activeIndex" />
     <ul id="cmd-list" role="listbox">
@@ -17,10 +17,10 @@
         <span class="label">{{ i.label }}</span>
         <span class="hint" *ngIf="i.hint">{{ i.hint }}</span>
       </li>
-      <li class="empty" *ngIf="filtered.length===0" aria-live="polite">No results</li>
+      <li class="empty" *ngIf="filtered.length===0" role="option" aria-disabled="true" aria-selected="false" aria-live="polite">No results</li>
     </ul>
     <div class="help" aria-hidden="true">
-      <span>Enter: run</span><span>Esc: close</span><span>↑↓: navigate</span>
+      <span><kbd>Enter</kbd>run</span><span><kbd>Esc</kbd>close</span><span><kbd>↑</kbd><kbd>↓</kbd>navigate</span>
     </div>
   </div>
   </div>

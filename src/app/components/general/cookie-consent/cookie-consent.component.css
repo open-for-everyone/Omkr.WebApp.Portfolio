@@ -1,8 +1,110 @@
-.cookie-banner { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 1100; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; padding: 1rem; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: var(--radius-lg); color: var(--text-soft); box-shadow: var(--shadow-lg); }
-.cookie-text { flex:1 1 260px; }
-.cookie-actions { display:flex; gap:.6rem; }
-.cookie-close { position:absolute; top:6px; right:10px; background:transparent; border:none; color:var(--muted); font-size:20px; cursor:pointer; }
-.cookie-close:hover { color:var(--accent); }
-.cookie-choices { display:flex; flex-direction:column; gap:.35rem; margin-top:.6rem; }
-.cookie-choice { display:flex; align-items:center; gap:.5rem; font-size:.86rem; color:var(--muted); cursor:pointer; }
-.cookie-choice input { accent-color: var(--accent); width:16px; height:16px; cursor:pointer; }
+/* Tokens only, so the banner follows all three themes. */
+
+.cookie-banner {
+  position: fixed;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 1100;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  /* Right padding leaves room for the close button, so text never runs underneath it. */
+  padding: var(--space-4) calc(var(--space-4) + 44px) var(--space-4) var(--space-5);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-soft);
+  box-shadow: var(--shadow-lg);
+}
+
+.cookie-text {
+  flex: 1 1 280px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.cookie-text p {
+  margin: 0;
+}
+
+.cookie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cookie-actions button {
+  min-height: 40px;
+}
+
+/* 44px square: the bare 20px glyph was well under the minimum touch target. */
+.cookie-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.cookie-close:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cookie-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.cookie-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.cookie-choice input {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+/* On a phone the actions take the full width and share it evenly. */
+@media (max-width: 600px) {
+  .cookie-banner {
+    left: var(--space-3);
+    right: var(--space-3);
+    padding-left: var(--space-4);
+  }
+
+  .cookie-actions {
+    width: 100%;
+  }
+
+  .cookie-actions button {
+    flex: 1 1 auto;
+  }
+}

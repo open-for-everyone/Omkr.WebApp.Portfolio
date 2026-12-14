@@ -1,3 +1,54 @@
-.sitemap { padding:1rem; }
-ul { list-style:disc; margin-left:1.2rem; }
-pre { background: var(--card); color: var(--text-soft); border: 1px solid var(--border); padding: 1rem; border-radius: var(--radius-md); overflow: auto; }
+/* Page layout, pre and link wrapping come from the shared .content-page primitive in src/styles.css. */
+
+.url-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.url-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.url-list li + li {
+  margin-top: 0;
+}
+
+.url-list a {
+  flex: 1 1 16rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.url-meta {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.chip {
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 0.1rem var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.raw {
+  margin-top: var(--space-6);
+}
+
+.raw summary {
+  cursor: pointer;
+  color: var(--text-strong);
+  font-weight: 600;
+  padding: var(--space-2) 0;
+}

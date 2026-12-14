@@ -1,6 +1,6 @@
-<section class="legal-page">
-  <h1>{{ 'Legal.PrivacyPolicy.Title' | translate }}</h1>
-  <p class="meta">Last updated: {{ updated }}</p>
+<section class="content-page" aria-labelledby="legal-title">
+  <h1 id="legal-title">{{ 'Legal.PrivacyPolicy.Title' | translate }}</h1>
+  <p class="meta">Last updated: <time [attr.datetime]="updated">{{ updated }}</time></p>
 
   <h2>Overview</h2>
   <p>

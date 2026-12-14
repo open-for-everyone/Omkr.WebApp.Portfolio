@@ -4,15 +4,15 @@
   </button>
 </div>
 
-<div class="chat-panel" *ngIf="open" role="dialog" aria-label="Chat with Keshav" aria-modal="false">
+<div class="chat-panel" *ngIf="open" role="dialog" aria-labelledby="chat-title" aria-modal="false">
   <header class="chat-header">
-    <div class="title">Chat with Keshav</div>
+    <h2 id="chat-title" class="title">Chat with Keshav</h2>
     <span class="spacer"></span>
     <button mat-icon-button (click)="toggle()" aria-label="Close chat">
       <mat-icon>close</mat-icon>
     </button>
   </header>
-  <div #messagesViewport class="messages" aria-live="polite">
+  <div #messagesViewport class="messages" role="log" aria-live="polite" aria-relevant="additions">
     <div *ngFor="let m of messages; trackBy: trackMsg" class="msg"
          [class.user]="m.role==='user'" [class.assistant]="m.role==='assistant'" [class.system]="m.role==='system'">
       <div class="bubble">

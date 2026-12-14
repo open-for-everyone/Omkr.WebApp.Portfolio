@@ -322,6 +322,89 @@ hr {
   margin-top: var(--space-4);
 }
 
+/* Long-form text pages: the four legal pages plus the robots and sitemap views.
+   Each used to carry its own copy of these rules (four identical, two different,
+   one referencing an undefined --text token), with the full 1140px container as
+   the line length. One definition here, a readable measure, and the type scale. */
+.content-page {
+  max-width: calc(var(--content-max) + 2 * var(--space-5));
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) var(--space-8);
+  color: var(--text-soft);
+}
+
+.content-page h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+
+.content-page .meta {
+  color: var(--muted);
+  font-size: 0.95rem;
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.content-page h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.content-page ul,
+.content-page ol {
+  padding-left: var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+
+.content-page li + li {
+  margin-top: var(--space-2);
+}
+
+.content-page li::marker {
+  color: var(--accent);
+}
+
+.content-page pre {
+  background: var(--card);
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  overflow: auto;
+}
+
+/* URLs and other unbroken tokens wrap rather than widening the page on a phone. */
+.content-page a {
+  overflow-wrap: anywhere;
+}
+
+/* Inline status message — an error reads as one, rather than as raw text in a code block. */
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  border-left-color: var(--info);
+  color: var(--text-strong);
+}
+
+.notice-error {
+  background: var(--danger-soft);
+  border-left-color: var(--danger);
+}
+
+@media (max-width: 600px) {
+  .content-page {
+    padding: var(--space-6) var(--space-4) var(--space-7);
+  }
+}
+
 /* ====================== 4. COMPONENT PRIMITIVES =========================== */
 
 .section-title {

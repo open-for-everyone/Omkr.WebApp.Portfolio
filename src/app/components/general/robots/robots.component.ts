@@ -13,12 +13,13 @@ import { LoadingStateComponent } from '../loading-state/loading-state.component'
 export class RobotsComponent implements OnInit {
   content = '';
   loading = true;
+  error = false;
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
     this.http.get('/robots.txt', { responseType: 'text' }).subscribe({
       next: text => { this.content = text; this.loading = false; },
-      error: () => { this.content = 'robots.txt not found (dev server may need rebuild).'; this.loading = false; }
+      error: () => { this.error = true; this.content = 'robots.txt not found (dev server may need rebuild).'; this.loading = false; }
     });
   }
 }

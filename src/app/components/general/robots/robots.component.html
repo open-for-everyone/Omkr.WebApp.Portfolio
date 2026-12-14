@@ -1,6 +1,7 @@
-<section class="robots">
-  <h1>robots.txt (Human Readable)</h1>
+<section class="content-page" aria-labelledby="robots-title">
+  <h1 id="robots-title">robots.txt (Human Readable)</h1>
+  <p class="meta">This page shows the same content served to crawlers via the static <code>/robots.txt</code> file.</p>
   <app-loading-state *ngIf="loading" variant="rows" [count]="4" message="Loading robots.txt…"></app-loading-state>
-  <pre *ngIf="!loading">{{ content }}</pre>
-  <p class="note">This page shows the same content served to crawlers via the static <code>/robots.txt</code> file.</p>
+  <p class="notice notice-error" role="alert" *ngIf="!loading && error">{{ content }}</p>
+  <pre *ngIf="!loading && !error">{{ content }}</pre>
 </section>

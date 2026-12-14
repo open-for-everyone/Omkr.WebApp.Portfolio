@@ -1,10 +1,125 @@
-.overlay{ position:fixed; inset:0; background: var(--overlay); backdrop-filter: blur(2px); display:flex; align-items:flex-start; justify-content:center; padding-top:10vh; z-index:1100; }
-.panel{ width:min(720px, 92vw); background: var(--card); color: var(--text-strong); border:1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: .75rem; }
-.panel input{ width:100%; padding:.6rem .8rem; border-radius:10px; border:1px solid var(--border); background: var(--input-bg); color: var(--text-strong); }
-ul{ list-style:none; margin:.5rem 0 0; padding:0; max-height: 50vh; overflow:auto; }
-li{ display:flex; align-items:center; justify-content:space-between; padding:.55rem .6rem; border-radius:10px; cursor:pointer; }
-li.active, li:hover{ background: var(--accent-soft); }
-.label{ font-weight:600; }
-.hint{ color: var(--muted); font-size:.85rem; }
-.empty{ color:var(--muted); text-align:center; padding:.8rem 0; }
-.help{ display:flex; gap:1rem; color:var(--muted); font-size:.8rem; border-top:1px solid var(--border); margin-top:.5rem; padding-top:.5rem; }
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh var(--space-4) var(--space-4);
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+}
+
+.panel {
+  width: min(640px, 100%);
+  background: var(--bg-elevated);
+  color: var(--text-strong);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-3);
+}
+
+.panel input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font-size: 1rem;
+}
+
+.panel input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+ul {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border-left: 3px solid transparent;
+  cursor: pointer;
+}
+
+li:hover {
+  background: var(--glass-strong);
+}
+
+/* The keyboard-selected row is marked by an edge as well as a fill, so it reads in high contrast. */
+li.active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+li.empty {
+  justify-content: center;
+  color: var(--muted);
+  cursor: default;
+}
+
+li.empty:hover {
+  background: none;
+}
+
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-1) 0;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05rem 0.4rem;
+  margin-right: var(--space-1);
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--text-strong);
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 600px) {
+  .overlay {
+    padding-top: var(--space-6);
+  }
+
+  /* No keyboard on most phones, so the shortcut legend is noise there. */
+  .help {
+    display: none;
+  }
+}

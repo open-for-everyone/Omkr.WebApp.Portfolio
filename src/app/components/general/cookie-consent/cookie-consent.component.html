@@ -21,12 +21,12 @@
   </div>
 
   <div class="cookie-actions">
-    <button mat-stroked-button color="primary" (click)="rejectAll()">Decline all</button>
-    <button mat-raised-button color="accent" (click)="acceptAll()">Accept all</button>
-    <button mat-button *ngIf="reviewing" (click)="close()">Done</button>
+    <button type="button" mat-stroked-button color="primary" (click)="rejectAll()">Decline all</button>
+    <button type="button" mat-raised-button color="accent" (click)="acceptAll()">Accept all</button>
+    <button type="button" mat-button *ngIf="reviewing" (click)="close()">Done</button>
   </div>
-  <button class="cookie-close" title="Close" (click)="close()" aria-label="Close">
-    ×
+  <button type="button" class="cookie-close" title="Close" (click)="close()" aria-label="Close">
+    <span aria-hidden="true">×</span>
   </button>
 
 </div>
