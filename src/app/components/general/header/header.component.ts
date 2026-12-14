@@ -1,4 +1,4 @@
-import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
 import { NavigationEnd, Router } from '@angular/router';
 import { MSAL_GUARD_CONFIG, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
@@ -68,6 +68,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   scrolled = false;
   sessionCountdown = '';
 
+  @ViewChild('menuToggle', { read: ElementRef }) private menuToggle?: ElementRef<HTMLElement>;
+
   private sessionExpiry?: number;
   private readonly destroyed$ = new Subject<void>();
 
@@ -82,6 +84,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private profileService: ProfileService,
     private content: PortfolioContentService,
     private config: RuntimeConfigService,
+    private host: ElementRef<HTMLElement>,
   ) {}
 
   /** Cross-site links come from the shared runtime config, falling back to the build's values. */
@@ -104,7 +107,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     this.content.nav$
       .pipe(takeUntil(this.destroyed$))
-      .subscribe((links) => (this.navLinks = links));
+      .subscribe((links) => {
+        this.navLinks = links;
+        this.syncActiveWithRoute();
+      });
 
     this.session.isLoggedIn$
       .pipe(takeUntil(this.destroyed$))
@@ -137,7 +143,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
         filter((event) => event instanceof NavigationEnd),
         takeUntil(this.destroyed$),
       )
-      .subscribe(() => (this.isNavbarCollapsed = true));
+      .subscribe(() => {
+        this.isNavbarCollapsed = true;
+        this.syncActiveWithRoute();
+      });
   }
 
   ngOnDestroy(): void {
@@ -184,10 +193,46 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isNavbarCollapsed = !this.isNavbarCollapsed;
   }
 
+  /** Escape closes the mobile menu and hands focus back to the button that opened it. */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.isNavbarCollapsed) return;
+    this.isNavbarCollapsed = true;
+    this.menuToggle?.nativeElement.focus();
+  }
+
+  /** A tap anywhere outside the header closes the mobile menu, as it would any other popover. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (this.isNavbarCollapsed) return;
+    const target = event.target as Node | null;
+    if (target && !this.host.nativeElement.contains(target)) {
+      this.isNavbarCollapsed = true;
+    }
+  }
+
   @HostListener('window:scroll')
   onScroll(): void {
     this.scrolled = window.scrollY > 12;
-    this.updateActiveSection();
+    if (this.isHomeRoute) this.updateActiveSection();
+  }
+
+  private get isHomeRoute(): boolean {
+    return this.router.url.split(/[?#]/)[0] === '/';
+  }
+
+  /**
+   * Keeps the highlighted link honest off the home page. `activeSection` used to start as 'home' and
+   * only change on scroll, so /resume and the legal pages marked "Home" as the current page.
+   */
+  private syncActiveWithRoute(): void {
+    if (this.isHomeRoute) {
+      this.updateActiveSection();
+      return;
+    }
+    const path = this.router.url.split(/[?#]/)[0];
+    const match = this.navLinks.find((link) => link.type === 'route' && link.target === path);
+    this.activeSection = match ? match.id : null;
   }
 
   /** Marks whichever section currently crosses the header line. */

@@ -1,19 +1,90 @@
-.contact { padding: 2rem 0; }
-
-.contact-card { background-color: transparent !important; color: var(--text-strong); }
+/* Section heading block — the same eyebrow / title / intro rhythm as the hero. */
+.contact-head {
+  max-width: 62ch;
+  margin-bottom: var(--space-6);
+}
+.contact-eyebrow {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin: 0 0 var(--space-2);
+}
+.contact-head .section-title { margin-bottom: var(--space-5); }
+.contact-intro {
+  color: var(--text-soft);
+  margin: 0;
+}
 
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: var(--space-5);
+  align-items: start;
 }
 
-@media (min-width: 900px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+/* Form gets the wider column: it is the primary task, the map is optional. */
+@media (min-width: 900px) { .contact-grid { grid-template-columns: 7fr 5fr; } }
+
+.form-col,
+.map-col {
+  padding: var(--space-5);
+}
+
+.map-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-3);
+}
+.map-title mat-icon { color: var(--accent); }
+.map-title .optional { color: var(--muted); font-weight: 400; font-size: .9rem; }
+
+.privacy-note {
+  color: var(--muted);
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+/* Inline send failure, with its retry. */
+.form-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+/* Sent: replaces the form. */
+.form-result {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--success) 40%, transparent);
+  background: var(--success-soft);
+  color: var(--text-strong);
+}
+.form-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.form-result > mat-icon {
+  color: var(--success);
+  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+.form-result p { margin: 0 0 var(--space-2); color: var(--text-soft); }
+.form-result .form-result-title { font-weight: 600; color: var(--text-strong); font-size: 1.05rem; }
+.form-result button { margin-top: var(--space-2); }
 
 .map-wrapper {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
 }
@@ -34,10 +105,10 @@
   gap: 8px;
   padding: 24px;
   height: 100%;
-  color: var(--text-soft);
-  opacity: 0.8;
+  color: var(--muted);
+  text-align: center;
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .full-width { width: 100%; }
@@ -45,17 +116,28 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .map-actions {
   display: flex;
-  gap: 8px;
-  margin: 8px 0 4px;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+/* Phones: full-width, thumb-sized actions instead of two cramped side-by-side buttons. */
+@media (max-width: 480px) {
+  .actions > *,
+  .map-actions > * { flex: 1 1 100%; min-height: 48px; }
+  .form-col,
+  .map-col { padding: var(--space-4); }
 }
 
 .map-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   color: var(--muted);
@@ -64,7 +146,8 @@
 .map-status .status-pin { color: var(--accent); opacity: .8; }
 .map-status .status-pin.pinned { color: var(--primary); opacity: 1; }
 .map-status .status-text { color: var(--text-strong); }
-.map-status .status-meta { color: var(--muted); font-family: "SF Mono", monospace; }
+.map-status .status-meta { color: var(--muted); font-family: var(--font-mono); }
+.map-status .status-text { overflow-wrap: anywhere; min-width: 0; }
 
 .map-status .status-chip {
   padding: 2px 8px;
@@ -82,18 +165,6 @@
   0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
   50% { transform: scale(1.25); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 25%, transparent)); }
   100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 /* An inline action that reads as a link — reopens the consent panel from the map fallback. */

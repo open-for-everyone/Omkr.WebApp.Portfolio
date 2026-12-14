@@ -7,19 +7,22 @@
       <div class="search-wrap">
         <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
         <input
-          type="text"
+          type="search"
           class="search-input"
           [(ngModel)]="query"
           (ngModelChange)="applyFilter()"
+          (keydown.escape)="clearQuery()"
           placeholder="Search projects…"
-          aria-label="Search projects" />
-        <button class="clear-btn" *ngIf="query" (click)="clearFilters()" aria-label="Clear search">
-          <mat-icon>close</mat-icon>
+          aria-label="Search projects"
+          aria-controls="projects-results" />
+        <button type="button" class="clear-btn" *ngIf="query" (click)="clearQuery()" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
         </button>
       </div>
 
       <div class="tag-row" role="group" aria-label="Filter by tag">
         <button
+          type="button"
           class="tag-btn"
           [class.active]="!selectedTag"
           [attr.aria-pressed]="!selectedTag"
@@ -27,6 +30,7 @@
           All
         </button>
         <button
+          type="button"
           class="tag-btn"
           *ngFor="let t of tags"
           [class.active]="selectedTag === t"
@@ -49,12 +53,21 @@
       </div>
     </div>
 
-    <p class="status-line" aria-live="polite" *ngIf="!loading">
-      <span class="visually-hidden">{{ filtered.length }} projects shown</span>
+    <!--
+      Result count. Visible while a filter is active, so the effect of typing is obvious; otherwise it
+      is announced only. Always rendered once loaded, so the live region exists before it changes.
+    -->
+    <p class="status-line" aria-live="polite" *ngIf="!loading && !isEmpty">
+      <span [class.visually-hidden]="!isFiltering">
+        Showing {{ filtered.length }} of {{ projects.length }} projects
+      </span>
+      <button type="button" class="status-reset" *ngIf="isFiltering && filtered.length" (click)="clearFilters()">
+        Reset filters
+      </button>
     </p>
 
     <!-- Card grid -->
-    <ul class="projects-grid" *ngIf="!loading && filtered.length">
+    <ul class="projects-grid" id="projects-results" *ngIf="!loading && filtered.length">
       <li class="project-card glass-card" *ngFor="let p of filtered; trackBy: trackProject">
         <div class="project-img-wrap">
           <img
@@ -75,8 +88,12 @@
           <span class="ribbon" *ngIf="p.featured">Featured</span>
 
           <div class="project-overlay">
-            <button class="overlay-action" (click)="openDetails(p)" [attr.aria-label]="'Details of ' + p.title">
-              <mat-icon>open_in_new</mat-icon>
+            <!--
+              Out of the tab order: the Details and Open buttons below do the same, and an invisible
+              overlay used to take keyboard focus without ever appearing.
+            -->
+            <button type="button" class="overlay-action" tabindex="-1" (click)="openDetails(p)" [attr.aria-label]="'Details of ' + p.title">
+              <mat-icon aria-hidden="true">info</mat-icon>
             </button>
             <a
               class="overlay-action"
@@ -84,8 +101,9 @@
               [href]="p.link"
               target="_blank"
               rel="noopener noreferrer"
+              tabindex="-1"
               [attr.aria-label]="'Open ' + p.title + ' repository'">
-              <mat-icon>link</mat-icon>
+              <mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
         </div>
@@ -105,15 +123,18 @@
           </ul>
 
           <div class="project-actions">
-            <button mat-button color="primary" (click)="openDetails(p)">Details</button>
+            <button mat-button type="button" color="primary" (click)="openDetails(p)" [attr.aria-label]="'Details of ' + p.title">
+              Details
+            </button>
             <a
               mat-button
               *ngIf="p.link"
               [href]="p.link"
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-outline-accent">
-              Open <mat-icon inline>open_in_new</mat-icon>
+              class="btn-outline-accent"
+              [attr.aria-label]="'Open ' + p.title + ' (opens in a new tab)'">
+              Open <mat-icon inline aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
         </div>
@@ -122,14 +143,14 @@
 
     <!-- Filter matched nothing -->
     <div class="empty-state" *ngIf="isFilteredEmpty">
-      <mat-icon>search_off</mat-icon>
+      <mat-icon aria-hidden="true">search_off</mat-icon>
       <p>No projects match your filter.</p>
-      <button mat-button (click)="clearFilters()">Clear filters</button>
+      <button mat-stroked-button type="button" class="btn-outline-accent" (click)="clearFilters()">Clear filters</button>
     </div>
 
     <!-- Nothing published and GitHub unavailable -->
     <div class="empty-state" *ngIf="isEmpty">
-      <mat-icon>folder_open</mat-icon>
+      <mat-icon aria-hidden="true">folder_open</mat-icon>
       <p>Projects are not available right now.</p>
     </div>
   </div>
