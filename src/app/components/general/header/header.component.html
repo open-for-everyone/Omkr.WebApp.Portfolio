@@ -38,7 +38,7 @@
           [routerLink]="routerTarget(link)"
           [fragment]="fragmentFor(link)"
           [class.active]="activeSection === link.id"
-          [attr.aria-current]="activeSection === link.id ? 'true' : null"
+          [attr.aria-current]="activeSection === link.id ? (link.type === 'route' ? 'page' : 'true') : null"
           (click)="onNavClick(link)">
           {{ link.label }}
         </a>
@@ -160,12 +160,14 @@
     </mat-menu>
   </div>
 
+  <!-- A disclosure button, not a menu trigger: no aria-haspopup, which promised a role="menu". -->
   <button
+    #menuToggle
     mat-icon-button
+    type="button"
     class="menu-toggle"
     (click)="toggleNavbar()"
     aria-label="Menu"
-    aria-haspopup="true"
     [attr.aria-expanded]="!isNavbarCollapsed"
     aria-controls="primary-navigation">
     <mat-icon>{{ isNavbarCollapsed ? 'menu' : 'close' }}</mat-icon>

@@ -27,4 +27,16 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('closes the mobile menu on Escape', () => {
+    component.isNavbarCollapsed = false;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(component.isNavbarCollapsed).toBeTrue();
+  });
+
+  it('closes the mobile menu on a click outside the header', () => {
+    component.isNavbarCollapsed = false;
+    document.body.click();
+    expect(component.isNavbarCollapsed).toBeTrue();
+  });
 });

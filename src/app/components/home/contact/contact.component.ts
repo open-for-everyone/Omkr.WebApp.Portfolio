@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { fadeInOut } from 'src/app/models/animations/animations';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
@@ -42,9 +42,14 @@ export class ContactComponent implements OnInit, OnDestroy {
   selectionSource: 'search' | 'gps' | 'auto' | undefined;
   pulse = false;
   lastErrorSummary = '';
+  /** Outcome of the last send, shown inline: a toast alone vanished before many visitors saw it. */
+  sendState: 'idle' | 'sent' | 'error' = 'idle';
+  readonly messageMinLength = 10;
 
   @ViewChild(MatAutocompleteTrigger) autoTrigger?: MatAutocompleteTrigger;
   @ViewChild('searchEl') searchEl?: ElementRef<HTMLInputElement>;
+  @ViewChild('formEl') formEl?: ElementRef<HTMLFormElement>;
+  @ViewChild('resultEl') resultEl?: ElementRef<HTMLElement>;
 
   // type for Nominatim place
   displayFn = (p?: Place | string) => typeof p === 'string' ? p : (p?.display_name ?? '');
@@ -56,7 +61,8 @@ export class ContactComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private http: HttpClient,
     private consent: ConsentService,
-    private profileService: ProfileService
+    private profileService: ProfileService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   get mailtoHref(): string {
@@ -76,7 +82,7 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      message: ['', [Validators.required, Validators.minLength(10)]]
+      message: ['', [Validators.required, Validators.minLength(this.messageMinLength)]]
     });
 
     // reactive search options via Nominatim
@@ -169,6 +175,21 @@ export class ContactComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** Characters typed so far, for the counter under the message field. */
+  get messageLength(): number {
+    const value = this.form?.get('message')?.value;
+    return typeof value === 'string' ? value.length : 0;
+  }
+
+  /** From the "sent" panel back to an empty form. */
+  startOver(): void {
+    this.sendState = 'idle';
+    this.lastErrorSummary = '';
+    this.form.reset();
+    this.cdr.detectChanges();
+    this.formEl?.nativeElement.querySelector<HTMLElement>('input, textarea')?.focus();
+  }
+
   get selectionLabel(): string {
     if (this.selectedDisplay && this.selectedDisplay.trim().length > 0) {
       return this.selectedDisplay;
@@ -213,9 +234,14 @@ export class ContactComponent implements OnInit, OnDestroy {
           else if(ctrl.errors['email']) this.lastErrorSummary = `Enter a valid email.`;
           else if(ctrl.errors['minlength']) this.lastErrorSummary = `${firstInvalidKey} is too short.`;
         }
+        // Take the visitor to the field that needs fixing instead of leaving them to find it.
+        this.formEl?.nativeElement
+          .querySelector<HTMLElement>(`[formcontrolname="${firstInvalidKey}"]`)
+          ?.focus();
       }
       return;
     }
+    this.lastErrorSummary = '';
 
     const payload: ContactMessage = {
       name: this.form.value.name,
@@ -234,11 +260,15 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.submitting = true;
     this.contactService.submit(payload).subscribe({
       next: () => {
-        this.snackBar.open('Thanks! I will get back to you soon.', 'Close', { duration: 4000 });
         this.form.reset();
+        this.sendState = 'sent';
+        this.cdr.detectChanges();
+        // Move focus onto the confirmation, or it is lost with the form that just disappeared.
+        this.resultEl?.nativeElement.focus();
       },
       error: () => {
-        this.snackBar.open('Failed to send message. Try again later.', 'Close', { duration: 5000 });
+        // The typed message is kept, so Retry resends it as-is.
+        this.sendState = 'error';
       }
     }).add(() => {
       this.submitting = false;

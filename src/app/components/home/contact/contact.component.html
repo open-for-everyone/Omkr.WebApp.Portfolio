@@ -1,120 +1,165 @@
-<section id="contact" class="contact" [@fadeInOut]>
+<!--
+  No id here: the host element already carries id="contact" (home.component.html), and the
+  duplicate made the page's #contact anchor ambiguous.
+-->
+<section class="contact section" [@fadeInOut] aria-labelledby="contact-heading">
   <div class="container">
-  <mat-card class="contact-card" appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>{{ 'Contact.Title' | translate }}</mat-card-title>
-      <mat-card-subtitle>{{ 'Contact.Pretitle' | translate }}</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="contact-grid">
-        <div class="map-col">
-          <div class="map-search">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Search a place</mat-label>
-              <input #searchEl matInput [formControl]="searchControl" [matAutocomplete]="auto">
-              <mat-icon matSuffix>search</mat-icon>
-            </mat-form-field>
-            <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn"
-              (optionSelected)="pickPlace($event.option.value)">
-              <mat-option *ngFor="let o of (options$ | async)" [value]="o">
-                {{ o.display_name }}
-              </mat-option>
-            </mat-autocomplete>
-          </div>
+    <!--
+      A real section heading. The title used to be a mat-card-title, which is a plain div, so the
+      contact section was the only one on the page missing from the heading outline.
+    -->
+    <header class="contact-head">
+      <p class="contact-eyebrow">{{ 'Contact.Pretitle' | translate }}</p>
+      <h2 id="contact-heading" class="section-title">{{ 'Contact.Title' | translate }}</h2>
+      <p class="contact-intro">{{ 'Contact.Content' | translate }}</p>
+    </header>
 
-          <div class="map-wrapper">
-            <ng-container *ngIf="mapUrl; else inWrapperFallback">
-              <iframe title="Your location" [src]="mapUrl | safeUrl" loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </ng-container>
-            <ng-template #inWrapperFallback>
-              <div class="map-fallback">
-                <mat-icon>map</mat-icon>
-                <p *ngIf="locationAllowed; else locationOff">
-                  Search a place above, or press “Use my location”. Sharing it is optional.
-                </p>
-                <ng-template #locationOff>
-                  <p>
-                    Location sharing is off, so no map is shown. You can still contact me — or
-                    <button type="button" class="link-btn" (click)="openConsent()">turn it on</button>.
-                  </p>
-                </ng-template>
-              </div>
-            </ng-template>
-          </div>
-          <div class="map-actions">
-            <button mat-stroked-button color="primary" type="button" (click)="togglePin()">
-              <mat-icon>{{ isPinned ? 'push_pin' : 'push_pin' }}</mat-icon>
-              <span>{{ isPinned ? 'Unpin' : 'Pin' }}</span>
-            </button>
-            <button mat-stroked-button color="accent" class="btn-outline-accent" type="button"
-              (click)="useMyLocation()">
-              <mat-icon>my_location</mat-icon>
-              <span>Use my location</span>
+    <div class="contact-grid">
+      <!-- Form first: it is what the section is for. The map is optional context. -->
+      <div class="form-col glass-card">
+        <!-- Sent: replaces the form, so the visitor sees it worked without hunting for a toast. -->
+        <div class="form-result" *ngIf="sendState === 'sent'; else formBody" role="status" tabindex="-1" #resultEl>
+          <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+          <div>
+            <p class="form-result-title">Message sent</p>
+            <p>Thanks! I will get back to you soon.</p>
+            <button mat-stroked-button type="button" class="btn-outline-accent" (click)="startOver()">
+              Send another message
             </button>
           </div>
-          <div class="map-status" aria-live="polite" [class.pulse]="pulse" id="map-status" role="status">
-            <mat-icon class="status-pin" [class.pinned]="isPinned">room</mat-icon>
-            <span class="status-text">{{ selectionLabel }}</span>
-            <span class="status-meta" *ngIf="accuracy">± {{ accuracy | number:'1.0-0' }} m</span>
-            <span class="status-chip" *ngIf="selectionSource">
-              {{ selectionSource === 'search' ? 'Search' : selectionSource === 'gps' ? 'GPS' : 'Auto' }}
-            </span>
-            <button mat-button color="warn" type="button" class="status-clear" (click)="clearSelection()"
-              *ngIf="latitude && longitude">
-              <mat-icon>clear</mat-icon>
-              Clear
-            </button>
-          </div>
-
         </div>
-        <div class="form-col">
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+        <ng-template #formBody>
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate #formEl>
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Name</mat-label>
-              <input matInput formControlName="name" autocomplete="name" aria-describedby="map-status">
-              <mat-icon matSuffix>person</mat-icon>
+              <input matInput formControlName="name" autocomplete="name" required>
+              <mat-icon matSuffix aria-hidden="true">person</mat-icon>
               <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
               <mat-error *ngIf="form.get('name')?.hasError('minlength')">At least 2 characters</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email" autocomplete="email">
-              <mat-icon matSuffix>mail</mat-icon>
+              <input matInput type="email" formControlName="email" autocomplete="email" inputmode="email" required>
+              <mat-icon matSuffix aria-hidden="true">mail</mat-icon>
               <mat-error *ngIf="form.get('email')?.hasError('required')">Email is required</mat-error>
               <mat-error *ngIf="form.get('email')?.hasError('email')">Enter a valid email</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Message</mat-label>
-              <textarea matInput rows="5" formControlName="message" autocomplete="off"></textarea>
-              <mat-icon matSuffix>chat</mat-icon>
+              <textarea matInput rows="5" formControlName="message" autocomplete="off" required></textarea>
+              <mat-icon matSuffix aria-hidden="true">chat</mat-icon>
+              <!-- Shows how far there is to go before the minimum, rather than only failing on submit. -->
+              <mat-hint align="end">{{ messageLength }} / {{ messageMinLength }}+</mat-hint>
               <mat-error *ngIf="form.get('message')?.hasError('required')">Message is required</mat-error>
-              <mat-error *ngIf="form.get('message')?.hasError('minlength')">At least 10 characters</mat-error>
+              <mat-error *ngIf="form.get('message')?.hasError('minlength')">At least {{ messageMinLength }} characters</mat-error>
             </mat-form-field>
 
-            <div class="privacy-note">
-              <small>By contacting me, you agree your details are used to respond. See the <a routerLink="/privacy-policy">Privacy Policy</a>.</small>
+            <!-- Failed send: inline and persistent, with the retry right there. -->
+            <div class="notice notice-error form-error" *ngIf="sendState === 'error'" role="alert">
+              <span>Failed to send message. Try again, or email me directly.</span>
+              <button mat-button type="button" (click)="submit()" [disabled]="submitting">
+                <mat-icon aria-hidden="true">refresh</mat-icon>
+                Retry
+              </button>
             </div>
+
+            <p class="privacy-note">
+              <small>By contacting me, you agree your details are used to respond. See the <a routerLink="/privacy-policy">Privacy Policy</a>.</small>
+            </p>
+
+            <!--
+              The submit button stays enabled. Disabling it while the form was invalid meant a click
+              did nothing at all: no field turned red and the error summary below never ran.
+            -->
             <div class="actions">
               <button mat-raised-button color="primary" class="btn-modern" type="submit"
-                [disabled]="form.invalid || submitting">
+                [disabled]="submitting" [attr.aria-busy]="submitting">
                 <span class="btn-spin" *ngIf="submitting" aria-hidden="true"></span>
-                <mat-icon *ngIf="!submitting">send</mat-icon>
+                <mat-icon *ngIf="!submitting" aria-hidden="true">send</mat-icon>
                 <span>{{ submitting ? 'Sending…' : 'Send Message' }}</span>
               </button>
               <a mat-button color="accent" [href]="mailtoHref"
                 (click)="analyticsService.sendAnalyticEvent('click_send_mail','contact','email')">
-                <mat-icon>alternate_email</mat-icon>
+                <mat-icon aria-hidden="true">alternate_email</mat-icon>
                 <span>Email directly</span>
               </a>
             </div>
             <div class="visually-hidden" aria-live="assertive">{{ lastErrorSummary }}</div>
           </form>
+        </ng-template>
+      </div>
+
+      <div class="map-col glass-card">
+        <h3 class="map-title">
+          <mat-icon aria-hidden="true">place</mat-icon>
+          Share a location <span class="optional">(optional)</span>
+        </h3>
+
+        <div class="map-search">
+          <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+            <mat-label>Search a place</mat-label>
+            <input #searchEl matInput type="search" [formControl]="searchControl" [matAutocomplete]="auto">
+            <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+          </mat-form-field>
+          <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn"
+            (optionSelected)="pickPlace($event.option.value)">
+            <mat-option *ngFor="let o of (options$ | async)" [value]="o">
+              {{ o.display_name }}
+            </mat-option>
+          </mat-autocomplete>
+        </div>
+
+        <div class="map-wrapper">
+          <ng-container *ngIf="mapUrl; else inWrapperFallback">
+            <iframe title="Selected location on a map" [src]="mapUrl | safeUrl" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </ng-container>
+          <ng-template #inWrapperFallback>
+            <div class="map-fallback">
+              <mat-icon aria-hidden="true">map</mat-icon>
+              <p *ngIf="locationAllowed; else locationOff">
+                Search a place above, or press “Use my location”. Sharing it is optional.
+              </p>
+              <ng-template #locationOff>
+                <p>
+                  Location sharing is off, so no map is shown. You can still contact me — or
+                  <button type="button" class="link-btn" (click)="openConsent()">turn it on</button>.
+                </p>
+              </ng-template>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="map-actions">
+          <button mat-stroked-button color="primary" type="button" (click)="togglePin()"
+            [attr.aria-pressed]="isPinned">
+            <mat-icon aria-hidden="true">{{ isPinned ? 'push_pin' : 'location_searching' }}</mat-icon>
+            <span>{{ isPinned ? 'Unpin' : 'Pin' }}</span>
+          </button>
+          <button mat-stroked-button color="accent" class="btn-outline-accent" type="button"
+            (click)="useMyLocation()">
+            <mat-icon aria-hidden="true">my_location</mat-icon>
+            <span>Use my location</span>
+          </button>
+        </div>
+
+        <div class="map-status" aria-live="polite" [class.pulse]="pulse" id="map-status" role="status">
+          <mat-icon class="status-pin" [class.pinned]="isPinned" aria-hidden="true">room</mat-icon>
+          <span class="status-text">{{ selectionLabel }}</span>
+          <span class="status-meta" *ngIf="accuracy">± {{ accuracy | number:'1.0-0' }} m</span>
+          <span class="status-chip" *ngIf="selectionSource">
+            {{ selectionSource === 'search' ? 'Search' : selectionSource === 'gps' ? 'GPS' : 'Auto' }}
+          </span>
+          <button mat-button color="warn" type="button" class="status-clear" (click)="clearSelection()"
+            *ngIf="latitude && longitude">
+            <mat-icon aria-hidden="true">clear</mat-icon>
+            Clear
+          </button>
         </div>
       </div>
-    </mat-card-content>
-  </mat-card>
+    </div>
   </div>
 </section>

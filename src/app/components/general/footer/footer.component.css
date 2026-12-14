@@ -1,7 +1,15 @@
 :host {
   display: block;
   border-top: 1px solid var(--border);
-  background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg) 60%, black 12%));
+  /* Tokens only. The old `color-mix(... black 12%)` darkened the light theme's footer to a muddy
+     grey band that matched nothing else on the page. */
+  background: linear-gradient(180deg, transparent, var(--bg-elevated));
+}
+
+/* The global `footer` rule adds its own padding; .footer-inner already spaces this one, so the
+   footer was carrying both and sat a full 2rem taller than designed. */
+footer {
+  padding: 0;
 }
 
 .footer-inner {
@@ -54,7 +62,14 @@
   text-decoration: none;
 }
 
-.footer-list a:hover {
+.footer-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.footer-list a:hover,
+.footer-list a:focus-visible {
   color: var(--accent);
   text-decoration: underline;
 }
@@ -86,7 +101,8 @@
     transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.footer-social-links a:hover {
+.footer-social-links a:hover,
+.footer-social-links a:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
   transform: translateY(-2px);
@@ -124,10 +140,16 @@
 .footer-link-btn {
   color: var(--muted);
   text-decoration: none;
+  /* 24px is the WCAG 2.2 minimum target; these were bare 0.84rem text runs. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 .footer-legal a:hover,
-.footer-link-btn:hover {
+.footer-link-btn:hover,
+.footer-legal a:focus-visible,
+.footer-link-btn:focus-visible {
   color: var(--accent);
   text-decoration: underline;
 }
@@ -157,7 +179,7 @@
     padding: var(--space-6) var(--space-4) var(--space-4);
   }
   .footer-cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: var(--space-5);
   }
   .footer-bottom {
@@ -167,7 +189,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-social-links a:hover {
+  .footer-social-links a:hover,
+  .footer-social-links a:focus-visible {
     transform: none;
   }
 }

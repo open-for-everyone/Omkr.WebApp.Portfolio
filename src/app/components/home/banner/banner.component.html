@@ -23,20 +23,24 @@
       <p class="hero-desc" [innerHTML]="'Banner.Description' | translate"></p>
 
       <!-- Social links -->
-      <div class="hero-socials" role="list" aria-label="Social profiles">
-        <a
-          *ngFor="let social of socials; trackBy: trackSocial"
-          role="listitem"
-          class="social-link"
-          [href]="social.url"
-          [attr.target]="social.url.startsWith('mailto:') ? null : '_blank'"
-          [attr.rel]="social.url.startsWith('mailto:') ? null : 'noopener noreferrer'"
-          [attr.aria-label]="social.label"
-          [title]="social.label"
-          (click)="analyticsService.sendAnalyticEvent('click_' + social.id, 'banner', social.id)">
-          <fa-icon [icon]="iconFor(social)"></fa-icon>
-        </a>
-      </div>
+      <!--
+        A real list. `role="listitem"` used to sit on the anchors themselves, which replaced their link
+        role: a screen reader announced six list items and no links.
+      -->
+      <ul class="hero-socials" aria-label="Social profiles" *ngIf="socials.length">
+        <li *ngFor="let social of socials; trackBy: trackSocial">
+          <a
+            class="social-link"
+            [href]="social.url"
+            [attr.target]="social.url.startsWith('mailto:') ? null : '_blank'"
+            [attr.rel]="social.url.startsWith('mailto:') ? null : 'noopener noreferrer'"
+            [attr.aria-label]="social.label"
+            [title]="social.label"
+            (click)="analyticsService.sendAnalyticEvent('click_' + social.id, 'banner', social.id)">
+            <fa-icon [icon]="iconFor(social)" aria-hidden="true"></fa-icon>
+          </a>
+        </li>
+      </ul>
 
       <!-- Call-to-action buttons -->
       <div class="hero-ctas">
@@ -68,8 +72,11 @@
     </div>
   </div>
 
-  <!-- Scroll indicator -->
-  <div class="scroll-indicator" aria-hidden="true">
-    <div class="arrow"></div>
-  </div>
+  <!--
+    Scroll cue. Clickable now, scrolling to the next section, so it does something when clicked; it stays out
+    of the tab order because the primary navigation already covers the same destination.
+  -->
+  <button type="button" class="scroll-indicator" tabindex="-1" aria-hidden="true" (click)="scrollToNext()">
+    <span class="arrow"></span>
+  </button>
 </section>

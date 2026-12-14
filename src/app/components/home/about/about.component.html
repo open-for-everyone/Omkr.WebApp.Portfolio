@@ -9,9 +9,10 @@
           <p *ngFor="let text of paragraphs" [innerHTML]="text"></p>
 
           <!-- Key skills chips -->
-          <div class="key-skills" aria-label="Key skills">
-            <span class="badge-pill" *ngFor="let chip of keySkills">{{ chip }}</span>
-          </div>
+          <!-- A list: aria-label on a plain div is ignored by most screen readers. -->
+          <ul class="key-skills" aria-label="Key skills" *ngIf="keySkills.length">
+            <li class="badge-pill" *ngFor="let chip of keySkills">{{ chip }}</li>
+          </ul>
 
           <div class="about-actions">
             <a
@@ -19,7 +20,7 @@
               color="primary"
               [href]="mailtoHref"
               (click)="analyticsService.sendAnalyticEvent('click_contact', 'about', 'email')">
-              <mat-icon>email</mat-icon> {{ 'Contact.Btn' | translate }}
+              <mat-icon aria-hidden="true">email</mat-icon> {{ 'Contact.Btn' | translate }}
             </a>
             <a
               *ngIf="linkedInUrl as linkedin"
@@ -29,7 +30,7 @@
               target="_blank"
               rel="noopener noreferrer"
               (click)="analyticsService.sendAnalyticEvent('click_linkedin', 'about', 'linkedin')">
-              <mat-icon>open_in_new</mat-icon> LinkedIn
+              <mat-icon aria-hidden="true">open_in_new</mat-icon> LinkedIn
             </a>
           </div>
         </div>

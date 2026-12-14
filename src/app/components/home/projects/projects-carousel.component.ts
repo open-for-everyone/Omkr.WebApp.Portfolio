@@ -98,6 +98,17 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
     return [...set].sort((a, b) => a.localeCompare(b));
   }
 
+  /** True while a search or tag narrows the list. */
+  get isFiltering(): boolean {
+    return !!this.query.trim() || !!this.selectedTag;
+  }
+
+  /** Clears just the search text (the × button and Escape), keeping any tag selection. */
+  clearQuery(): void {
+    this.query = '';
+    this.applyFilter();
+  }
+
   /** True when there is content but the current filter excludes all of it. */
   get isFilteredEmpty(): boolean {
     return !this.loading && this.projects.length > 0 && this.filtered.length === 0;
@@ -124,7 +135,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
       data: project,
       panelClass: 'project-dialog',
       autoFocus: 'dialog',
-      ariaLabel: project.title,
+      maxWidth: 'min(720px, calc(100vw - 2rem))',
     });
   }
 }
@@ -141,9 +152,15 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
   selector: 'app-project-dialog',
   template: `
     <div class="dialog">
-      <img *ngIf="data.image" [src]="data.image" [alt]="data.title" loading="lazy" decoding="async" width="800" height="450" />
+      <!-- A heading the dialog is labelled by, and a close control that does not need Escape. -->
+      <div class="dialog-head">
+        <h2 mat-dialog-title class="dialog-title">{{ data.title }}</h2>
+        <button type="button" class="dialog-close" mat-icon-button mat-dialog-close aria-label="Close">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
 
-      <h3>{{ data.title }}</h3>
+      <img *ngIf="data.image" [src]="data.image" [alt]="data.title" loading="lazy" decoding="async" width="800" height="450" />
 
       <p class="meta" *ngIf="data.source === 'github'">
         <span *ngIf="data.language">{{ data.language }}</span>
@@ -184,9 +201,26 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
         border-radius: var(--radius-md);
         margin-bottom: var(--space-3);
       }
-      h3 {
+      .dialog-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+      .dialog-title {
         color: var(--text-strong);
-        margin: var(--space-1) 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin: var(--space-1) 0 0;
+        padding: 0;
+      }
+      .dialog-title::before {
+        display: none;
+      }
+      .dialog-close {
+        flex-shrink: 0;
+        color: var(--muted);
       }
       p {
         margin: 0 0 var(--space-2);

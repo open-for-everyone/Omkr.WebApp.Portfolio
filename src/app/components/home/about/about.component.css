@@ -1,26 +1,35 @@
-.about-section { padding: 5rem 0; }
+/* Vertical rhythm comes from the shared .section class, like every other home section. */
 
 /* Two-column grid */
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
+  /* Copy gets the wider column; it is the content, the portrait is decoration. */
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-7);
   align-items: center;
 }
 
 /* Text column */
 .about-content {
-  padding: 2rem;
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  color: var(--muted);
+  gap: var(--space-4);
+  /* Body copy in --text-soft: --muted is for secondary text, and made the whole bio low-contrast. */
+  color: var(--text-soft);
   line-height: 1.8;
-  font-size: .97rem;
+  font-size: 1rem;
 }
 .about-content p { margin: 0; }
 
-.key-skills { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .3rem; }
+.key-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: .3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
 
 .about-actions {
   display: flex;
@@ -50,11 +59,10 @@
   position: relative;
   z-index: 1;
   transition: transform .25s ease, box-shadow .25s ease;
-  cursor: pointer;
 }
+/* No pointer cursor: the portrait is not clickable, and the cursor promised that it was. */
 .about-profile:hover {
   transform: scale(1.02);
-  box-shadow: var(--shadow-lg);
 }
 .avatar-glow {
   position: absolute;
@@ -73,10 +81,15 @@
 @media (max-width: 860px) {
   .about-grid {
     grid-template-columns: 1fr;
-    text-align: center;
+    gap: var(--space-6);
   }
+  /* Paragraphs stay left-aligned: centred multi-line prose is hard to read. The portrait is
+     smaller here because the hero directly above already shows it large. */
   .about-avatar { order: -1; }
-  .avatar-glow-wrap { width: 240px; height: 240px; }
-  .about-actions { justify-content: center; }
-  .key-skills { justify-content: center; }
+  .avatar-glow-wrap { width: 180px; height: 180px; }
+}
+
+@media (max-width: 480px) {
+  .about-content { padding: var(--space-5) var(--space-4); }
+  .about-actions > * { flex: 1 1 100%; }
 }

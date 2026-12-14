@@ -164,19 +164,33 @@ mat-toolbar.scrolled {
     display: flex;
   }
 
+  .nav-links.open {
+    animation: navDrop var(--transition-base) both;
+  }
+
   .nav-link {
     width: 100%;
+    min-height: 48px;
     justify-content: flex-start;
     text-align: left;
     padding: var(--space-3) var(--space-4);
     font-size: 1rem;
+    border-radius: var(--radius-md);
+  }
+
+  /* In the stacked panel the current entry is a tinted row with an accent edge, which reads at a
+     glance; the short underline under a left-aligned label was easy to miss. */
+  .nav-link.active {
+    background: var(--accent-soft);
   }
 
   .nav-link.active::after {
-    left: var(--space-4);
+    left: 0;
     right: auto;
-    width: 20px;
+    top: var(--space-2);
     bottom: var(--space-2);
+    width: 3px;
+    height: auto;
   }
 
   /* The spacer either side of the nav would otherwise push the actions off-screen. */
@@ -200,6 +214,17 @@ mat-toolbar.scrolled {
     width: 32px;
     height: 32px;
   }
+}
+
+@keyframes navDrop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Keyboard focus on the nav reads clearly against the glass toolbar. */
+.nav-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 @media print {

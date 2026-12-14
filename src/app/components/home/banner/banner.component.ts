@@ -98,6 +98,14 @@ export class BannerComponent implements OnInit, OnDestroy {
     return social.id;
   }
 
+  /** The scroll cue under the hero: moves to the section after it. */
+  scrollToNext(): void {
+    document.getElementById('about')?.scrollIntoView({
+      behavior: this.display.isReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
+
   /** True while the animation is running, so the template can hide the caret when it is not. */
   get isAnimating(): boolean {
     return !this.display.isReducedMotion && this.roles.length > 0;
