@@ -16,6 +16,7 @@ export class SitemapComponent implements OnInit {
   urls: SiteUrl[] = [];
   raw = '';
   loading = true;
+  error = false;
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
@@ -33,6 +34,7 @@ export class SitemapComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
+        this.error = true;
         this.raw = 'sitemap.xml not found (try running: npm run sitemap && ng serve)';
         this.loading = false;
       }

@@ -15,6 +15,10 @@
       </a>
     </div>
 
+    <div class="sites-skeleton" *ngIf="loadingDirectory">
+      <app-loading-state variant="cards" [count]="3" message="Loading websites…"></app-loading-state>
+    </div>
+
     <div class="sites-grid" *ngIf="!loadingDirectory && websites.length">
       <a
         class="site-card glass-card"
@@ -51,19 +55,19 @@
             [placeholder]="'videos.searchPlaceholder' | translate"
             [attr.aria-label]="'videos.title' | translate" />
           <button type="button" class="clear-btn" *ngIf="query" (click)="resetFilters()" aria-label="Reset">
-            <mat-icon>close</mat-icon>
+            <mat-icon aria-hidden="true">close</mat-icon>
           </button>
         </div>
 
         <div class="filter-pills">
-          <button type="button" class="pill-btn" [class.active]="!selectedChannel" (click)="selectedChannel && selectChannel(selectedChannel)">
+          <button type="button" class="pill-btn" [class.active]="!selectedChannel" [attr.aria-pressed]="!selectedChannel" (click)="selectedChannel && selectChannel(selectedChannel)">
             {{ 'videos.allChannels' | translate }}
           </button>
           <button
             type="button"
             class="pill-btn"
             *ngFor="let ch of channels"
-            [class.active]="selectedChannel === ch.handle"
+            [class.active]="selectedChannel === ch.handle" [attr.aria-pressed]="selectedChannel === ch.handle"
             (click)="selectChannel(ch.handle)">
             {{ ch.handle || ch.name }}
           </button>
@@ -71,32 +75,32 @@
 
         <div class="filter-row">
           <div class="filter-pills">
-            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'all'" (click)="selectLocale('all')">
+            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'all'" [attr.aria-pressed]="selectedLocale === 'all'" (click)="selectLocale('all')">
               {{ 'videos.allLanguages' | translate }}
             </button>
-            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'hi'" (click)="selectLocale('hi')">
+            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'hi'" [attr.aria-pressed]="selectedLocale === 'hi'" (click)="selectLocale('hi')">
               हिन्दी
             </button>
-            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'en'" (click)="selectLocale('en')">
+            <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'en'" [attr.aria-pressed]="selectedLocale === 'en'" (click)="selectLocale('en')">
               English
             </button>
           </div>
 
           <div class="filter-pills">
-            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'all'" (click)="selectFormat('all')">
+            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'all'" [attr.aria-pressed]="selectedFormat === 'all'" (click)="selectFormat('all')">
               {{ 'videos.allTypes' | translate }}
             </button>
-            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'Short'" (click)="selectFormat('Short')">
+            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'Short'" [attr.aria-pressed]="selectedFormat === 'Short'" (click)="selectFormat('Short')">
               {{ 'videos.shortsOnly' | translate }}
             </button>
-            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'Video'" (click)="selectFormat('Video')">
+            <button type="button" class="pill-btn small" [class.active]="selectedFormat === 'Video'" [attr.aria-pressed]="selectedFormat === 'Video'" (click)="selectFormat('Video')">
               {{ 'videos.videosOnly' | translate }}
             </button>
           </div>
         </div>
       </div>
 
-      <p class="loading-line" *ngIf="loadingVideos">Loading videos…</p>
+      <app-loading-state *ngIf="loadingVideos" variant="cards" [count]="3" message="Loading videos…"></app-loading-state>
 
       <div class="videos-grid" *ngIf="!loadingVideos && videos.length">
         <a
@@ -123,7 +127,7 @@
         </a>
       </div>
 
-      <p class="empty-msg" *ngIf="!loadingVideos && videos.length === 0">
+      <p class="empty-msg" role="status" *ngIf="!loadingVideos && videos.length === 0">
         {{ 'videos.empty' | translate }}
       </p>
     </div>

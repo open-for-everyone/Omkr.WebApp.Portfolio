@@ -42,6 +42,7 @@ import { SafeUrlPipe } from './pipes/safe-url.pipe';
 import { CookieConsentComponent } from './components/general/cookie-consent/cookie-consent.component';
 import { SessionTimeoutDialogComponent } from './components/general/session-timeout-dialog/session-timeout-dialog.component';
 import { GlobalLoaderComponent } from './components/general/global-loader/global-loader.component';
+import { LoadingStateComponent } from './components/general/loading-state/loading-state.component';
 import { LoadingInterceptor } from './interceptors/loading.interceptor';
 
 export function initializeMsal(msalService: MsalService) {
@@ -99,6 +100,7 @@ export function ApiTranslateLoaderFactory(http: HttpClient): TranslateLoader {
     TranslatePipe,
     MaterialModule,
     GlobalLoaderComponent,
+    LoadingStateComponent,
     // Initiate the MSAL library with the MSAL configuration object
     MsalModule.forRoot(new PublicClientApplication(msalConfig),
       {
