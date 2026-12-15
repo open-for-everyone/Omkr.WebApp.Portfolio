@@ -1,5 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslatePipe } from '@ngx-translate/core';
 import { provideCommonTestServices } from 'src/testing/test-support';
 import { AppComponent } from './app.component';
 
@@ -18,6 +19,7 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
+      imports: [TranslatePipe],
       providers: [provideCommonTestServices()],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

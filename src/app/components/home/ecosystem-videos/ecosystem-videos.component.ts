@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import {
   CatalogVideoItem,
@@ -9,6 +9,7 @@ import {
 } from 'src/app/services/content/ecosystem-videos.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-ecosystem-videos',
   templateUrl: './ecosystem-videos.component.html',
@@ -84,6 +85,14 @@ export class EcosystemVideosComponent implements OnInit, OnDestroy {
     this.selectedLocale = 'all';
     this.selectedFormat = 'all';
     this.loadVideos();
+  }
+
+  /**
+   * The catalogue's format values are `Short` / `Video`; those have translations. Anything else is
+   * returned as-is (the translate pipe echoes an unknown key back unchanged).
+   */
+  formatLabel(format: string): string {
+    return format === 'Short' || format === 'Video' ? `videos.format.${format}` : format;
   }
 
   trackWebsite(_: number, item: EcosystemWebsiteCard): string {

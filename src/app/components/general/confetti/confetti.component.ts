@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 
 /** One falling particle. `style` is bound straight to `[ngStyle]`. */
 interface ConfettiParticle {
@@ -6,6 +6,7 @@ interface ConfettiParticle {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-confetti',
   templateUrl: './confetti.component.html',

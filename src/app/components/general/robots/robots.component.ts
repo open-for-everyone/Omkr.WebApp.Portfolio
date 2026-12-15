@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LoadingStateComponent } from '../loading-state/loading-state.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: true,
-  imports: [CommonModule, LoadingStateComponent],
+  imports: [CommonModule, LoadingStateComponent, TranslatePipe],
   selector: 'app-robots',
   templateUrl: './robots.component.html',
   styleUrls: ['./robots.component.css']
@@ -19,7 +21,8 @@ export class RobotsComponent implements OnInit {
   ngOnInit(): void {
     this.http.get('/robots.txt', { responseType: 'text' }).subscribe({
       next: text => { this.content = text; this.loading = false; },
-      error: () => { this.error = true; this.content = 'robots.txt not found (dev server may need rebuild).'; this.loading = false; }
+      // The message is translated in the template, so it follows a language switch.
+      error: () => { this.error = true; this.content = ''; this.loading = false; }
     });
   }
 }

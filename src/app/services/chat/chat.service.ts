@@ -59,7 +59,8 @@ export class ChatService {
       this.push({
         id: 'greeting',
         role: 'assistant',
-        content: "Hi! Ask me anything — your message goes straight to my admin inbox and I'll reply here.",
+        content: '',
+        contentKey: 'Chat.Welcome',
         createdUtc: new Date().toISOString(),
       });
     }
@@ -89,7 +90,8 @@ export class ChatService {
           this.push({
             id: `err_${Date.now()}`,
             role: 'system',
-            content: 'That message could not be delivered. Please try again, or use the contact form.',
+            content: '',
+            contentKey: 'Chat.DeliveryFailed',
             createdUtc: new Date().toISOString(),
           });
           return of(null);
@@ -163,7 +165,8 @@ export class ChatService {
           this.push({
             id: `offline_${Date.now()}`,
             role: 'system',
-            content: 'Chat is unavailable right now. The contact form below still reaches me.',
+            content: '',
+            contentKey: 'Chat.Unavailable',
             createdUtc: new Date().toISOString(),
           });
           return;

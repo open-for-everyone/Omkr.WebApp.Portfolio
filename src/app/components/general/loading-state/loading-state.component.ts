@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-loading-state',
   standalone: true,
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant() === 'cards') {
-      <div class="pf-skel-cards" role="status" [attr.aria-label]="message()">
+      <div class="pf-skel-cards" role="status" [attr.aria-label]="message() || ('Common.Loading' | translate)">
         @for (item of items(); track item) {
           <div class="pf-skel-card">
             <div class="pf-skel pf-skel-title"></div>
@@ -18,10 +20,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     } @else if (variant() === 'spinner') {
       <div class="pf-loading-spinner" role="status" aria-live="polite">
         <span class="pf-spinner" aria-hidden="true"></span>
-        <span>{{ message() }}</span>
+        <span>{{ message() || ('Common.Loading' | translate) }}</span>
       </div>
     } @else {
-      <div class="pf-skel-rows" role="status" [attr.aria-label]="message()">
+      <div class="pf-skel-rows" role="status" [attr.aria-label]="message() || ('Common.Loading' | translate)">
         @for (item of items(); track item) {
           <div class="pf-skel-row">
             <div class="pf-skel pf-skel-row-main"></div>
@@ -109,7 +111,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class LoadingStateComponent {
   readonly variant = input<'cards' | 'rows' | 'spinner'>('rows');
   readonly count = input(4);
-  readonly message = input('Loading…');
+  /** Empty means the translated generic "Loading…". */
+  readonly message = input('');
 
   readonly items = computed(() => Array.from({ length: Math.max(1, this.count()) }, (_, i) => i));
 }

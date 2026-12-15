@@ -17,6 +17,7 @@
       * Replace forceLogout() with an API call to revoke refresh tokens (if using confidential flows via a backend).
 */
 import { Injectable, NgZone } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { environment } from 'src/environments/environment';
 import { BehaviorSubject, fromEvent, Subscription, timer } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -60,6 +61,7 @@ export class SessionService {
     private dialog: MatDialog,
     private snack: MatSnackBar,
     private zone: NgZone,
+    private translate: TranslateService,
   ){
     this.initMsalEvents();
     this.bootstrapExistingAccount();
@@ -125,7 +127,11 @@ export class SessionService {
     this.attachActivityListeners();
     this.scheduleInactivityTimer();
     this.scheduleAbsoluteExpiry(absoluteExpiry);
-    this.snack.open(`Logged in. Session valid for ${ABSOLUTE_SESSION_MINUTES} minutes.`, 'OK', { duration: 5000 });
+    this.snack.open(
+      this.translate.instant('Session.LoggedIn', { minutes: ABSOLUTE_SESSION_MINUTES }),
+      this.translate.instant('Session.Ok'),
+      { duration: 5000 },
+    );
   }
 
   private endSession(triggerMsalLogout: boolean){
@@ -230,7 +236,11 @@ export class SessionService {
     this.absoluteExpirySub?.unsubscribe();
     const due = Math.max(0, expiry - Date.now());
     this.absoluteExpirySub = timer(due).subscribe(()=> {
-      this.snack.open('Session expired. You have been logged out.', 'Dismiss', { duration: 6000 });
+      this.snack.open(
+        this.translate.instant('Session.Expired'),
+        this.translate.instant('Session.Dismiss'),
+        { duration: 6000 },
+      );
       this.forceLogout();
     });
   }

@@ -1,7 +1,8 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
 import { ProjectEntry } from 'src/app/models/content/site-content.model';
+import { byLocale } from 'src/app/models/content/site-content.defaults';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
 import { PortfolioContentService } from 'src/app/services/content/portfolio-content.service';
 import { StructuredContentService } from 'src/app/services/content/structured-content.service';
@@ -18,13 +19,14 @@ import { StructuredContentService } from 'src/app/services/content/structured-co
  * quietly shows just the curated ones.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-projects-carousel',
   templateUrl: './projects-carousel.component.html',
   styleUrls: ['./projects-carousel.component.css'],
 })
 export class ProjectsCarouselComponent implements OnInit, OnDestroy {
-  title = 'Highlighted Projects';
+  title = '';
   projects: ProjectEntry[] = [];
   loading = true;
 
@@ -61,7 +63,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
     });
 
     this.structured
-      .text('Projects.Title', 'Highlighted Projects')
+      .text('Projects.Title', byLocale('Highlighted Projects', 'प्रमुख परियोजनाएँ'))
       .pipe(takeUntil(this.destroyed$))
       .subscribe((title) => (this.title = title));
   }
@@ -148,6 +150,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
  * this renders correctly in high contrast.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-project-dialog',
   template: `
@@ -155,7 +158,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
       <!-- A heading the dialog is labelled by, and a close control that does not need Escape. -->
       <div class="dialog-head">
         <h2 mat-dialog-title class="dialog-title">{{ data.title }}</h2>
-        <button type="button" class="dialog-close" mat-icon-button mat-dialog-close aria-label="Close">
+        <button type="button" class="dialog-close" mat-icon-button mat-dialog-close [attr.aria-label]="'Common.Close' | translate">
           <mat-icon aria-hidden="true">close</mat-icon>
         </button>
       </div>
@@ -164,11 +167,11 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
 
       <p class="meta" *ngIf="data.source === 'github'">
         <span *ngIf="data.language">{{ data.language }}</span>
-        <span *ngIf="data.stars !== undefined">★ {{ data.stars }}</span>
-        <span *ngIf="data.updatedAt">Updated {{ data.updatedAt | date: 'mediumDate' }}</span>
+        <span *ngIf="data.stars !== undefined" [attr.aria-label]="'Projects.Stars' | translate: { count: (data.stars | localeNumber) }">★ {{ data.stars | localeNumber }}</span>
+        <span *ngIf="data.updatedAt">{{ 'Projects.Updated' | translate: { date: (data.updatedAt | localeDate) } }}</span>
       </p>
 
-      <p>{{ data.summary }}</p>
+      <p>{{ data.summary || ('Projects.NoDescription' | translate) }}</p>
 
       <ul class="chips" *ngIf="data.tags.length">
         <li class="chip" *ngFor="let t of data.tags">{{ t }}</li>
@@ -176,7 +179,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
 
       <div class="actions">
         <a class="btn-modern" *ngIf="data.link" [href]="data.link" target="_blank" rel="noopener noreferrer">
-          View code
+          {{ 'Projects.ViewCode' | translate }}
         </a>
         <a
           class="btn-modern secondary"
@@ -184,7 +187,7 @@ export class ProjectsCarouselComponent implements OnInit, OnDestroy {
           [href]="data.demoUrl"
           target="_blank"
           rel="noopener noreferrer">
-          Live site
+          {{ 'Projects.LiveSite' | translate }}
         </a>
       </div>
     </div>

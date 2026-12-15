@@ -10,7 +10,7 @@
 
           <!-- Key skills chips -->
           <!-- A list: aria-label on a plain div is ignored by most screen readers. -->
-          <ul class="key-skills" aria-label="Key skills" *ngIf="keySkills.length">
+          <ul class="key-skills" [attr.aria-label]="'About.KeySkillsAria' | translate" *ngIf="keySkills.length">
             <li class="badge-pill" *ngFor="let chip of keySkills">{{ chip }}</li>
           </ul>
 

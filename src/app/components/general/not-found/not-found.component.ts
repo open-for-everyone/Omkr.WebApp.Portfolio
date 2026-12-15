@@ -1,7 +1,6 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { SeoService } from 'src/app/services/general/seo.service';
 
 /**
  * The 404 page.
@@ -21,6 +20,7 @@ import { SeoService } from 'src/app/services/general/seo.service';
  * made before any cookie choice, for an effect that is now drawn in CSS.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-not-found',
   templateUrl: './not-found.component.html',
@@ -33,18 +33,13 @@ export class NotFoundComponent implements OnInit {
   constructor(
     private location: Location,
     private router: Router,
-    private seo: SeoService,
   ) {}
 
   ngOnInit(): void {
     // The router has already rewritten the URL to /404, so the original path comes from history.
     this.attemptedPath = this.router.url;
-
-    // Search engines should not index a 404 as a real page.
-    this.seo.update({
-      title: 'Page not found — 404',
-      description: 'The page you are looking for could not be found.',
-    });
+    // The title and description come from the `404` route's data, translated by AppRoutingModule.
+    // Setting them here as well raced that subscription with an untranslated English title.
   }
 
   goBack(): void {

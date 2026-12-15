@@ -110,7 +110,8 @@ enabled in `RouterModule.forRoot` with a `scrollOffset` clearing the toolbar. Th
 work from any route. Header, progress bar and footer live in `AppComponent`, so every route has
 navigation — do not add them to a page component.
 
-**SEO is centralised in routing.** Each route carries `data: { title, description }`; the
+**SEO is centralised in routing.** Each route carries `data: { title, description }` — translation
+keys (`Seo.*` in `assets/i18n/*.json`), not text; the
 `AppRoutingModule` constructor subscribes to `NavigationEnd` and calls `SeoService.update()` with a
 canonical URL. Never touch `<head>` elsewhere, and never add a route without `data` — the meta tags
 and the sitemap both depend on it.
@@ -122,6 +123,17 @@ other way silently will not appear.
 **Auth is a working-but-dormant Azure AD B2C skeleton.** MSAL is initialised via `APP_INITIALIZER`
 and `MsalInterceptor` is registered globally, but no route uses `MsalGuard`. `SessionService` layers
 a *client-side* absolute 30-minute cap plus an inactivity dialog on top of B2C's own token lifetimes.
+
+## Language (hi / en)
+
+Only `hi` and `en`. `LocalePreference` (`services/general/locale-preference.ts`, pure + specced)
+resolves: site `forceLocale` policy from `/api/config` `websites[]` → shared `ks_lang` cookie
+(`Domain=.keshavsingh.in` on that domain) → legacy `ks_locale` localStorage → `navigator.languages`
+→ site default → `en`. `I18nService.bootstrap()` applies it before any network call; the picker's
+`use()` writes the cookie and switches without a reload. Every visible string is a key present in
+**both** `assets/i18n/en.json` and `hi.json`; structured offline defaults have `_HI` twins in
+`site-content.defaults.ts`. Dates/numbers go through the `localeDate` / `localeNumber` pipes
+(`Intl`, `hi-IN` / `en-IN`), never Angular's `date` / `number`.
 
 ## Theming — the one hard rule
 
@@ -142,6 +154,12 @@ grep -rnE '#[0-9a-fA-F]{3,8}\b|rgba?\([0-9]' src/app --include=*.css | grep -v '
 
 ## Traps
 
+- **Angular 22 defaults components to OnPush and NgModule bootstraps to zoneless.** This code updates
+  fields from RxJS subscriptions everywhere, so every component declares
+  `changeDetection: ChangeDetectionStrategy.Eager` and `AppModule` provides
+  `provideZoneChangeDetection()`. A new component without `Eager` renders its first values and then
+  silently stops updating (the projects grid used to stay on its skeleton; a language switch left
+  half the page in the old language).
 - **`environment.ts` is the only environment file.** `angular.json` declares no `fileReplacements`,
   so every configuration reads it and its `production` flag is `false` even in the deployed site.
   Use `isDevMode()` from `@angular/core` for build-dependent behaviour. (`environment.prod.ts` was

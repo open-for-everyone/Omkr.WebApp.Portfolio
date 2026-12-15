@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ConsentKey, ConsentService } from 'src/app/services/general/consent.service';
 
 /**
@@ -7,6 +7,7 @@ import { ConsentKey, ConsentService } from 'src/app/services/general/consent.ser
  * "Decline" would lock features like "Use my location" off forever with no way back.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-cookie-consent',
   templateUrl: './cookie-consent.component.html',

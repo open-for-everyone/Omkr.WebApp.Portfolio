@@ -1,9 +1,10 @@
+import { LocaleNumberPipe } from 'src/app/pipes/locale-format.pipe';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MaterialModule } from 'src/app/material.module';
 import { Observable, of, throwError } from 'rxjs';
 import { ContactService } from 'src/app/services/message/contact.service';
@@ -26,6 +27,7 @@ describe('ContactComponent', () => {
         ReactiveFormsModule,
         RouterModule,
         TranslatePipe,
+        LocaleNumberPipe,
       ],
       providers: [
         provideCommonTestServices(),
@@ -53,6 +55,13 @@ describe('ContactComponent', () => {
   }
 
   it('keeps the submit button enabled so an invalid submit can explain itself', () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('hi', {
+      'Contact.Field.Name': 'नाम',
+      'Contact.Error.FieldRequired': '{{field}} आवश्यक है।',
+    });
+    translate.use('hi');
+
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
     expect(button.disabled).toBeFalse();
 
@@ -60,7 +69,8 @@ describe('ContactComponent', () => {
     fixture.detectChanges();
 
     expect(component.form.get('name')?.touched).toBeTrue();
-    expect(component.lastErrorSummary).toContain('name');
+    // The screen-reader summary names the field in the visitor's language.
+    expect(component.lastErrorSummary).toBe('नाम आवश्यक है।');
     expect(document.activeElement?.getAttribute('formcontrolname')).toBe('name');
   });
 

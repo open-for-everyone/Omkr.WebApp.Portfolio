@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
 import { NavigationEnd, Router } from '@angular/router';
 import { MSAL_GUARD_CONFIG, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
@@ -39,6 +39,7 @@ import { environment } from 'src/environments/environment';
  * Labels and destinations are content now, not markup.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-header',
   templateUrl: './header.component.html',
@@ -96,8 +97,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return this.config.text('url.identity', environment.adminUrl);
   }
 
+  /**
+   * `ui.brand.name` is a localized config entry: its value is the translation key `brand.name`, not
+   * text. Reading it with `config.text` rendered the literal "brand.name" in the brand's aria-label.
+   */
   get brandName(): string {
-    return this.config.text('ui.brand.name', this.profile.name);
+    return this.i18n.configText('ui.brand.name', this.profile.name);
   }
 
   ngOnInit(): void {
@@ -325,6 +330,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     const minutes = Math.floor(msLeft / 60000);
     const seconds = Math.floor((msLeft % 60000) / 1000);
-    this.sessionCountdown = `${minutes}:${seconds.toString().padStart(2, '0')} remaining`;
+    this.sessionCountdown = this.i18n.t('Header.SessionRemaining', {
+      time: `${minutes}:${seconds.toString().padStart(2, '0')}`,
+    });
   }
 }

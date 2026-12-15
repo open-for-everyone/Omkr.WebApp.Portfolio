@@ -16,7 +16,7 @@
     </div>
 
     <div class="sites-skeleton" *ngIf="loadingDirectory">
-      <app-loading-state variant="cards" [count]="3" message="Loading websites…"></app-loading-state>
+      <app-loading-state variant="cards" [count]="3" [message]="'videos.loadingSites' | translate"></app-loading-state>
     </div>
 
     <div class="sites-grid" *ngIf="!loadingDirectory && websites.length">
@@ -54,7 +54,7 @@
             (ngModelChange)="onQueryChange($event)"
             [placeholder]="'videos.searchPlaceholder' | translate"
             [attr.aria-label]="'videos.title' | translate" />
-          <button type="button" class="clear-btn" *ngIf="query" (click)="resetFilters()" aria-label="Reset">
+          <button type="button" class="clear-btn" *ngIf="query" (click)="resetFilters()" [attr.aria-label]="'videos.reset' | translate">
             <mat-icon aria-hidden="true">close</mat-icon>
           </button>
         </div>
@@ -79,10 +79,10 @@
               {{ 'videos.allLanguages' | translate }}
             </button>
             <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'hi'" [attr.aria-pressed]="selectedLocale === 'hi'" (click)="selectLocale('hi')">
-              हिन्दी
+              {{ 'videos.lang.hi' | translate }}
             </button>
             <button type="button" class="pill-btn small" [class.active]="selectedLocale === 'en'" [attr.aria-pressed]="selectedLocale === 'en'" (click)="selectLocale('en')">
-              English
+              {{ 'videos.lang.en' | translate }}
             </button>
           </div>
 
@@ -100,7 +100,7 @@
         </div>
       </div>
 
-      <app-loading-state *ngIf="loadingVideos" variant="cards" [count]="3" message="Loading videos…"></app-loading-state>
+      <app-loading-state *ngIf="loadingVideos" variant="cards" [count]="3" [message]="'videos.loading' | translate"></app-loading-state>
 
       <div class="videos-grid" *ngIf="!loadingVideos && videos.length">
         <a
@@ -111,12 +111,12 @@
           rel="noopener noreferrer">
           <div class="thumb-wrap">
             <img [src]="v.thumbnailUrl" [alt]="v.title" loading="lazy" decoding="async" />
-            <span class="fmt-pill">{{ v.format }} • {{ v.language.toUpperCase() }}</span>
+            <span class="fmt-pill">{{ formatLabel(v.format) | translate }} • {{ v.language.toUpperCase() }}</span>
           </div>
           <div class="video-body">
             <div class="video-meta">
               <span class="ch-tag">{{ v.channelHandle || v.channelName }}</span>
-              <span *ngIf="v.views > 0">{{ v.views | number }} views</span>
+              <span *ngIf="v.views > 0">{{ 'videos.views' | translate: { count: (v.views | localeNumber) } }}</span>
             </div>
             <h4>{{ v.title }}</h4>
             <div class="video-foot">

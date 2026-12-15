@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output, ElementRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, Output, ElementRef, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
 
 export interface CommandItem {
   id: string;
@@ -8,6 +8,7 @@ export interface CommandItem {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-command-palette',
   templateUrl: './command-palette.component.html',

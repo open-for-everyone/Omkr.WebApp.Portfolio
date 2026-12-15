@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
-import { DEFAULT_SKILLS } from 'src/app/models/content/site-content.defaults';
+import { DEFAULT_SKILLS, DEFAULT_SKILLS_HI, byLocale } from 'src/app/models/content/site-content.defaults';
 import { SkillCategory } from 'src/app/models/content/site-content.model';
 import { PortfolioContentService } from 'src/app/services/content/portfolio-content.service';
 import { StructuredContentService } from 'src/app/services/content/structured-content.service';
@@ -13,13 +13,14 @@ import { StructuredContentService } from 'src/app/services/content/structured-co
  * key now, per locale, with {@link DEFAULT_SKILLS} as the offline base.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-skills',
   templateUrl: './skills.component.html',
   styleUrls: ['./skills.component.css'],
 })
 export class SkillsComponent implements OnInit, OnDestroy {
-  title = 'Tech Stack';
+  title = '';
   categories: SkillCategory[] = DEFAULT_SKILLS;
 
   private readonly destroyed$ = new Subject<void>();
@@ -30,12 +31,14 @@ export class SkillsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // First paint in the active language, before the translate store has loaded.
+    this.categories = this.structured.pick(byLocale(DEFAULT_SKILLS, DEFAULT_SKILLS_HI));
     this.content.skills$
       .pipe(takeUntil(this.destroyed$))
       .subscribe((categories) => (this.categories = categories));
 
     this.structured
-      .text('Skills.Title', 'Tech Stack')
+      .text('Skills.Title', byLocale('Tech Stack', 'तकनीकी कौशल'))
       .pipe(takeUntil(this.destroyed$))
       .subscribe((title) => (this.title = title));
   }

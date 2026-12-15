@@ -1,20 +1,22 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LoadingService } from 'src/app/services/general/loading.service';
 
 @Component({
   selector: 'app-global-loader',
   standalone: true,
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading.active()) {
-      <div class="pf-top-progress" role="progressbar" aria-label="Loading">
+      <div class="pf-top-progress" role="progressbar" [attr.aria-label]="'Loader.Aria' | translate">
         <div class="pf-top-progress-bar"></div>
       </div>
     }
     @if (loading.slow()) {
       <div class="pf-slow-banner" role="status" aria-live="polite">
         <span class="pf-slow-dot" aria-hidden="true"></span>
-        <span>Waking up Portfolio…</span>
+        <span>{{ 'Loader.Slow' | translate }}</span>
       </div>
     }
   `,

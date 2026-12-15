@@ -297,3 +297,111 @@ export const DEFAULT_PROJECTS: ProjectsContent = {
     excluded: [],
   },
 };
+
+// ------------------------------------------------------------------------------------------------
+// Hindi offline base.
+//
+// The structured blocks are per-locale in the admin, but until a Hindi block is published (and
+// whenever the API is unreachable) the compiled-in default is what renders. These are the Hindi
+// counterparts of the English defaults above, so a visitor who chose Hindi does not get an English
+// timeline. Technology and company names stay as they are: they are proper nouns.
+// ------------------------------------------------------------------------------------------------
+
+export const DEFAULT_PROFILE_ROLES_HI: string[] = [
+  'बैकएंड डेवलपर',
+  '.NET और क्लाउड इंजीनियर',
+  'माइक्रोसर्विसेज़ आर्किटेक्ट',
+  'API विशेषज्ञ',
+];
+
+export const DEFAULT_NAV_HI: NavLink[] = [
+  { id: 'home', label: 'होम', type: 'section', target: 'homeHeader' },
+  { id: 'about', label: 'परिचय', type: 'section', target: 'about' },
+  { id: 'skills', label: 'कौशल', type: 'section', target: 'skills' },
+  { id: 'experience', label: 'अनुभव', type: 'section', target: 'experience' },
+  { id: 'projects', label: 'परियोजनाएँ', type: 'section', target: 'projects' },
+  { id: 'videos', label: 'इकोसिस्टम', type: 'section', target: 'videos' },
+  { id: 'blog', label: 'ब्लॉग', type: 'section', target: 'blog' },
+  { id: 'contact', label: 'संपर्क', type: 'section', target: 'contact' },
+  { id: 'resume', label: 'रिज़्यूमे', type: 'route', target: '/resume' },
+];
+
+export const DEFAULT_ABOUT_PARAGRAPHS_HI: string[] = [
+  'मैं एक मेहनती बैकएंड डेवलपर हूँ, जिसकी .NET Core, ASP.NET Core Web API और AWS सेवाओं में मज़बूत पकड़ है। मेरे अनुभव में उच्च-प्रदर्शन माइक्रोसर्विसेज़ बनाना, API की प्रतिक्रिया-गति बढ़ाना और एजाइल, क्रॉस-फ़ंक्शनल टीमों में योगदान देना शामिल है। मुझे निरंतर सीखना, रोज़ की चुनौतियों का सामना करना और अपने कौशल से परियोजनाओं में सार्थक योगदान देना पसंद है। उद्योग के विशेषज्ञों के मार्गदर्शन ने मेरी समस्या-समाधान क्षमता को निखारा है और नवोन्मेषी सॉफ़्टवेयर विकास के प्रति मेरे दृष्टिकोण को आकार दिया है।',
+];
+
+/** Category labels translated; the technology names inside are proper nouns and stay as they are. */
+export const DEFAULT_SKILLS_HI: SkillCategory[] = DEFAULT_SKILLS.map((category) => ({
+  ...category,
+  label:
+    (
+      {
+        Backend: 'बैकएंड',
+        'Cloud & DevOps': 'क्लाउड और DevOps',
+        Databases: 'डेटाबेस',
+        Frontend: 'फ़्रंटएंड',
+        'Architecture & Practices': 'आर्किटेक्चर और कार्यपद्धतियाँ',
+      } as Record<string, string>
+    )[category.label] ?? category.label,
+}));
+
+export const DEFAULT_EXPERIENCE_HI: ExperienceItem[] = [
+  {
+    ...DEFAULT_EXPERIENCE[0],
+    Title: 'सीनियर एसोसिएट टेक्नोलॉजी L1',
+    Date: 'जुलाई 2025 — वर्तमान',
+    Description: [
+      'Figma डिज़ाइन से Angular में UPS Prism लैंडिंग पेज बनाया।',
+      'OpenAPI अनुबंधों और SonarQube गुणवत्ता जाँच के साथ .NET Core सेवाएँ विकसित कीं।',
+      'JFrog आर्टिफ़ैक्ट प्रबंधन के साथ Azure DevOps पाइपलाइनों से रिलीज़ कीं।',
+    ],
+  },
+  {
+    ...DEFAULT_EXPERIENCE[1],
+    Title: 'वरिष्ठ सॉफ़्टवेयर इंजीनियर',
+    Date: 'फ़रवरी 2024 — जुलाई 2025',
+    Description: [
+      'कई एप्लिकेशन में OAuth2 और Azure AD B2C प्रमाणीकरण जोड़ा।',
+      'SignalR से पुश नोटिफ़िकेशन दिए और सेवाओं को gRPC माइक्रोसर्विसेज़ में बदला।',
+      'ARM टेम्पलेट से Kubernetes पर डिप्लॉय किया और Datadog से निगरानी जोड़ी।',
+      'AWS पर इवेंट-आधारित प्रवाह बनाए और Angular, Blazor व .NET Core में टीम की मदद की।',
+    ],
+  },
+  {
+    ...DEFAULT_EXPERIENCE[2],
+    Title: 'बैकएंड डेवलपर',
+    Date: 'जुलाई 2023 — अक्टूबर 2023',
+    Description: [
+      'Entity Framework पर आधारित API विकसित और अनुकूलित किए।',
+      'मॉडल बाइंडर स्तर पर AWS KMS एन्क्रिप्शन और डिक्रिप्शन जोड़ा।',
+    ],
+  },
+  {
+    ...DEFAULT_EXPERIENCE[3],
+    Title: 'बैकएंड .NET डेवलपर',
+    Date: 'जनवरी 2021 — जुलाई 2023',
+    Description: [
+      '.NET Core में gRPC माइक्रोसर्विसेज़ बनाकर API की प्रतिक्रिया-गति 40% बेहतर की।',
+      'स्केलेबल, इवेंट-आधारित समाधानों के लिए AWS SQS, Lambda और API Gateway का उपयोग किया।',
+      'पुन: उपयोग योग्य NuGet पैकेज बनाए और मूल-कारण विश्लेषण रिपोर्ट तैयार कीं।',
+      'एजाइल टीम में NUnit और Moq के साथ टेस्ट-ड्रिवन डेवलपमेंट अपनाया।',
+      'जूनियर डेवलपरों को .NET Core और AWS सेवाओं में मार्गदर्शन दिया।',
+    ],
+  },
+];
+
+/** Picks the compiled-in default for the active language. */
+export function byLocale<T>(en: T, hi: T): (lang: string) => T {
+  return (lang: string) => (lang === 'hi' ? hi : en);
+}
+
+/**
+ * The profile's roles in the active language. Only the built-in roles have a Hindi version; roles an
+ * admin has published are content and are shown as published.
+ */
+export function localizedRoles(roles: string[], lang: string): string[] {
+  const builtIn =
+    roles.length === DEFAULT_PROFILE.roles.length &&
+    roles.every((role, i) => role === DEFAULT_PROFILE.roles[i]);
+  return lang === 'hi' && builtIn ? DEFAULT_PROFILE_ROLES_HI : roles;
+}

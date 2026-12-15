@@ -1,4 +1,4 @@
-<section class="hero-section" aria-label="Introduction">
+<section class="hero-section" [attr.aria-label]="'Banner.IntroAria' | translate">
   <!-- Animated ambient background -->
   <div class="hero-bg-mesh" aria-hidden="true"></div>
 
@@ -15,7 +15,7 @@
         statically, to assistive technology instead.
       -->
       <h3 class="hero-role">
-        <span class="visually-hidden">{{ profile.roles.join(', ') }}</span>
+        <span class="visually-hidden">{{ roles.join(', ') }}</span>
         <span class="typed-text" aria-hidden="true">{{ currentRole }}</span>
         <span class="cursor" *ngIf="isAnimating" aria-hidden="true">|</span>
       </h3>
@@ -27,7 +27,7 @@
         A real list. `role="listitem"` used to sit on the anchors themselves, which replaced their link
         role: a screen reader announced six list items and no links.
       -->
-      <ul class="hero-socials" aria-label="Social profiles" *ngIf="socials.length">
+      <ul class="hero-socials" [attr.aria-label]="'Banner.SocialAria' | translate" *ngIf="socials.length">
         <li *ngFor="let social of socials; trackBy: trackSocial">
           <a
             class="social-link"

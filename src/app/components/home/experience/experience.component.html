@@ -39,7 +39,7 @@
             <li *ngFor="let point of e.Description">{{ point }}</li>
           </ul>
 
-          <ul class="badges" *ngIf="e.Stack?.length" [attr.aria-label]="e.Company.Name + ' technologies'">
+          <ul class="badges" *ngIf="e.Stack?.length" [attr.aria-label]="'Experience.TechAria' | translate: { name: e.Company.Name }">
             <li class="badge-pill" *ngFor="let s of e.Stack">{{ s }}</li>
           </ul>
         </div>

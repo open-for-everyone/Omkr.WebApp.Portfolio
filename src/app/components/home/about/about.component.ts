@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { DEFAULT_KEY_SKILLS, DEFAULT_PROFILE } from 'src/app/models/content/site-content.defaults';
 import { SiteProfile } from 'src/app/models/content/site-content.model';
@@ -19,6 +19,7 @@ import { StructuredContentService } from 'src/app/services/content/structured-co
  * one place to change an address.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-about',
   templateUrl: './about.component.html',

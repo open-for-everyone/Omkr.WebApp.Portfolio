@@ -5,11 +5,9 @@
   <div class="container notfound-inner">
     <p class="code" aria-hidden="true">404</p>
 
-    <h1 id="notfound-title" class="title">Page not found</h1>
+    <h1 id="notfound-title" class="title">{{ 'NotFound.Title' | translate }}</h1>
 
-    <p class="lead">
-      The page you are looking for might have been removed, renamed, or is temporarily unavailable.
-    </p>
+    <p class="lead">{{ 'NotFound.Lead' | translate }}</p>
 
     <p class="path" *ngIf="attemptedPath">
       <span class="prompt" aria-hidden="true">&gt;</span>
@@ -18,20 +16,20 @@
 
     <div class="actions">
       <a class="btn-modern" [routerLink]="['/']">
-        <mat-icon aria-hidden="true">home</mat-icon> Go home
+        <mat-icon aria-hidden="true">home</mat-icon> {{ 'NotFound.GoHome' | translate }}
       </a>
       <button type="button" class="btn-modern ghost" (click)="goBack()">
-        <mat-icon aria-hidden="true">arrow_back</mat-icon> Go back
+        <mat-icon aria-hidden="true">arrow_back</mat-icon> {{ 'NotFound.GoBack' | translate }}
       </button>
     </div>
 
-    <nav class="suggestions" aria-label="Suggested pages">
-      <h2 class="suggestions-title">Try one of these</h2>
+    <nav class="suggestions" [attr.aria-label]="'NotFound.SuggestionsAria' | translate">
+      <h2 class="suggestions-title">{{ 'NotFound.TryThese' | translate }}</h2>
       <ul>
-        <li><a [routerLink]="['/']" fragment="projects">Projects</a></li>
-        <li><a [routerLink]="['/']" fragment="experience">Experience</a></li>
-        <li><a [routerLink]="['/']" fragment="contact">Contact</a></li>
-        <li><a [routerLink]="['/resume']">Resume</a></li>
+        <li><a [routerLink]="['/']" fragment="projects">{{ 'Nav.Projects' | translate }}</a></li>
+        <li><a [routerLink]="['/']" fragment="experience">{{ 'Nav.Experience' | translate }}</a></li>
+        <li><a [routerLink]="['/']" fragment="contact">{{ 'Nav.Contact' | translate }}</a></li>
+        <li><a [routerLink]="['/resume']">{{ 'Nav.Resume' | translate }}</a></li>
       </ul>
     </nav>
   </div>

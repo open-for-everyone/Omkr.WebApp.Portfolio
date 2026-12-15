@@ -4,9 +4,9 @@
     <div class="footer-cols">
       <div class="footer-col footer-brand">
         <p class="footer-name">{{ profile.name }}</p>
-        <p class="footer-tagline">{{ profile.roles[0] }}</p>
+        <p class="footer-tagline">{{ roles[0] }}</p>
 
-        <ul class="footer-social-links" aria-label="Social profiles">
+        <ul class="footer-social-links" [attr.aria-label]="'Footer.SocialAria' | translate">
           <li *ngFor="let social of socials; trackBy: trackSocial">
             <a
               [href]="social.url"
@@ -25,8 +25,8 @@
         Section shortcuts. These matter most on the legal pages and the CV, which render no other
         navigation — before the footer was global, those routes were dead ends.
       -->
-      <nav class="footer-col" aria-label="Sections">
-        <h2 class="footer-col-title">Explore</h2>
+      <nav class="footer-col" [attr.aria-label]="'Footer.SectionsAria' | translate">
+        <h2 class="footer-col-title">{{ 'Footer.Explore' | translate }}</h2>
         <ul class="footer-list">
           <li *ngFor="let link of navLinks; trackBy: trackNav">
             <a
@@ -43,20 +43,20 @@
         </ul>
       </nav>
 
-      <nav class="footer-col" aria-label="Elsewhere">
-        <h2 class="footer-col-title">Elsewhere</h2>
+      <nav class="footer-col" [attr.aria-label]="'Footer.Elsewhere' | translate">
+        <h2 class="footer-col-title">{{ 'Footer.Elsewhere' | translate }}</h2>
         <ul class="footer-list">
           <li>
-            <a href="https://keshavsingh.in" target="_blank" rel="noopener noreferrer">Main Ecosystem Hub</a>
+            <a href="https://keshavsingh.in" target="_blank" rel="noopener noreferrer">{{ 'Footer.Hub' | translate }}</a>
           </li>
           <li>
-            <a [href]="blogUrl" target="_blank" rel="noopener noreferrer">Blog</a>
+            <a [href]="blogUrl" target="_blank" rel="noopener noreferrer">{{ 'Footer.Blog' | translate }}</a>
           </li>
           <li>
-            <a [href]="adminUrl" target="_blank" rel="noopener noreferrer">Admin</a>
+            <a [href]="adminUrl" target="_blank" rel="noopener noreferrer">{{ 'Footer.Admin' | translate }}</a>
           </li>
           <li>
-            <a [href]="sourceUrl" target="_blank" rel="nofollow noopener noreferrer">Source code</a>
+            <a [href]="sourceUrl" target="_blank" rel="nofollow noopener noreferrer">{{ 'Footer.Source' | translate }}</a>
           </li>
         </ul>
       </nav>
@@ -65,21 +65,21 @@
     <!-- Bottom: credits and legal -->
     <div class="footer-bottom">
       <p class="footer-credits">
-        © {{ currentYear }} {{ profile.name }} · Built with Angular
+        © {{ currentYear }} {{ profile.name }} · {{ 'Footer.BuiltWith' | translate }}
       </p>
 
-      <nav class="footer-legal" aria-label="Legal pages">
-        <a routerLink="/privacy-policy">Privacy</a>
+      <nav class="footer-legal" [attr.aria-label]="'Footer.LegalAria' | translate">
+        <a routerLink="/privacy-policy">{{ 'Footer.Privacy' | translate }}</a>
         <span aria-hidden="true">·</span>
-        <a routerLink="/terms">Terms</a>
+        <a routerLink="/terms">{{ 'Footer.Terms' | translate }}</a>
         <span aria-hidden="true">·</span>
-        <a routerLink="/cookie-policy">Cookies</a>
+        <a routerLink="/cookie-policy">{{ 'Footer.Cookies' | translate }}</a>
         <span aria-hidden="true">·</span>
-        <a routerLink="/disclaimer">Disclaimer</a>
+        <a routerLink="/disclaimer">{{ 'Footer.Disclaimer' | translate }}</a>
         <span aria-hidden="true">·</span>
         <!-- The only way back to the consent panel once the banner has been answered. -->
         <button type="button" class="footer-link-btn" (click)="openCookieSettings()">
-          Cookie settings
+          {{ 'Footer.CookieSettings' | translate }}
         </button>
       </nav>
     </div>

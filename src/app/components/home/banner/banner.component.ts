@@ -1,12 +1,13 @@
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { Subject, takeUntil } from 'rxjs';
-import { DEFAULT_PROFILE } from 'src/app/models/content/site-content.defaults';
+import { Subject, combineLatest, takeUntil } from 'rxjs';
+import { DEFAULT_PROFILE, localizedRoles } from 'src/app/models/content/site-content.defaults';
 import { SiteProfile, SocialLink } from 'src/app/models/content/site-content.model';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
 import { ProfileService } from 'src/app/services/content/profile.service';
 import { DisplayPreferencesService } from 'src/app/services/general/display-preferences.service';
+import { I18nService } from 'src/app/services/general/i18n.service';
 import { IconRegistryService } from 'src/app/services/general/icon-registry.service';
 
 /**
@@ -21,6 +22,7 @@ import { IconRegistryService } from 'src/app/services/general/icon-registry.serv
  * simply shown.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-banner',
   templateUrl: './banner.component.html',
@@ -57,7 +59,8 @@ export class BannerComponent implements OnInit, OnDestroy {
   /** What the typing animation currently shows. */
   currentRole = '';
 
-  private roles: string[] = DEFAULT_PROFILE.roles;
+  /** The roles in the active language (the built-in ones have a Hindi version). */
+  roles: string[] = DEFAULT_PROFILE.roles;
   private roleIdx = 0;
   private charIdx = 0;
   private isTyping = true;
@@ -69,14 +72,17 @@ export class BannerComponent implements OnInit, OnDestroy {
     private profileService: ProfileService,
     private icons: IconRegistryService,
     private display: DisplayPreferencesService,
+    private i18n: I18nService,
   ) {}
 
   ngOnInit(): void {
-    this.profileService.profile$.pipe(takeUntil(this.destroyed$)).subscribe((profile) => {
-      this.profile = profile;
-      this.roles = profile.roles;
-      this.restartTyping();
-    });
+    combineLatest([this.profileService.profile$, this.i18n.locale$])
+      .pipe(takeUntil(this.destroyed$))
+      .subscribe(([profile, locale]) => {
+        this.profile = profile;
+        this.roles = localizedRoles(profile.roles, locale);
+        this.restartTyping();
+      });
 
     this.profileService.heroSocials$
       .pipe(takeUntil(this.destroyed$))

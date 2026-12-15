@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { fadeInOut } from 'src/app/models/animations/animations';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
@@ -14,10 +14,12 @@ import { ConsentService } from 'src/app/services/general/consent.service';
 import { ProfileService } from 'src/app/services/content/profile.service';
 import { DEFAULT_PROFILE } from 'src/app/models/content/site-content.defaults';
 import { SiteProfile } from 'src/app/models/content/site-content.model';
+import { I18nService } from 'src/app/services/general/i18n.service';
 
 interface Place { display_name: string; lat: string; lon: string }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-contact',
   templateUrl: './contact.component.html',
@@ -62,7 +64,8 @@ export class ContactComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private consent: ConsentService,
     private profileService: ProfileService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    public i18n: I18nService,
   ) {}
 
   get mailtoHref(): string {
@@ -94,7 +97,10 @@ export class ContactComponent implements OnInit, OnDestroy {
         if (!query || query.trim().length < 3) {
           return of([]);
         }
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`;
+        // Place names come back in the visitor's language (Nominatim honours `accept-language`).
+        const url =
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}` +
+          `&accept-language=${encodeURIComponent(this.i18n.locale)}`;
         return this.http.get<Place[]>(url, { context: silentHttpContext() }).pipe(catchError(() => of([])));
       })
     );
@@ -123,7 +129,7 @@ export class ContactComponent implements OnInit, OnDestroy {
 
   pickPlace(opt: Place) {
     if (this.isPinned) {
-      this.snackBar.open('Location is pinned. Unpin to change.', 'Close', { duration: 3000 });
+      this.toast('Contact.Toast.Pinned', 3000);
       // keep control value for visual, but don't move marker
       this.searchControl.setValue(opt);
       return;
@@ -140,7 +146,7 @@ export class ContactComponent implements OnInit, OnDestroy {
 
   togglePin() {
     this.isPinned = !this.isPinned;
-    this.snackBar.open(this.isPinned ? 'Location pinned' : 'Location unpinned', 'Close', { duration: 2000 });
+    this.toast(this.isPinned ? 'Contact.Toast.PinOn' : 'Contact.Toast.PinOff', 2000);
   }
 
   useMyLocation() {
@@ -148,29 +154,30 @@ export class ContactComponent implements OnInit, OnDestroy {
       // Telling someone to use the cookie banner is useless once they have answered it — it never
       // comes back on its own. Offer the way back instead, and carry on where they left off.
       this.snackBar
-        .open('Location sharing is off. Turn it on in your cookie settings?', 'Open settings', { duration: 8000 })
+        .open(this.i18n.t('Contact.Toast.LocationOff'), this.i18n.t('Contact.Toast.OpenSettings'), { duration: 8000 })
         .onAction()
         .subscribe(() => this.consent.openPreferences());
       return;
     }
     if (!navigator.geolocation) {
-      this.snackBar.open('Geolocation not available on this device.', 'Close', { duration: 3000 });
+      this.toast('Contact.Toast.NoGeolocation', 3000);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         if (this.isPinned) {
-          this.snackBar.open('Location is pinned. Unpin to change.', 'Close', { duration: 3000 });
+          this.toast('Contact.Toast.Pinned', 3000);
           return;
         }
         this.latitude = pos.coords.latitude;
         this.longitude = pos.coords.longitude;
         this.accuracy = pos.coords.accuracy;
-        this.selectedDisplay = 'Current location';
+        // No stored label: `selectionLabel` names it in whichever language is active.
+        this.selectedDisplay = undefined;
         this.selectionSource = 'gps';
         this.triggerPulse();
       },
-      () => this.snackBar.open('Unable to fetch current location.', 'Close', { duration: 3000 }),
+      () => this.toast('Contact.Toast.LocationFailed', 3000),
       { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 }
     );
   }
@@ -194,6 +201,9 @@ export class ContactComponent implements OnInit, OnDestroy {
     if (this.selectedDisplay && this.selectedDisplay.trim().length > 0) {
       return this.selectedDisplay;
     }
+    if (this.selectionSource === 'gps') {
+      return this.i18n.t('Contact.Map.CurrentLocation');
+    }
     if (this.latitude != null && this.longitude != null) {
       return `${this.latitude.toFixed(5)}, ${this.longitude.toFixed(5)}`;
     }
@@ -214,6 +224,21 @@ export class ContactComponent implements OnInit, OnDestroy {
     this.searchEl?.nativeElement.blur();
   }
 
+  /** A snackbar with a translated message and a translated Close action. */
+  private toast(key: string, duration: number): void {
+    this.snackBar.open(this.i18n.t(key), this.i18n.t('Common.Close'), { duration });
+  }
+
+  /** The visible label of a form control, for the screen-reader error summary. */
+  private fieldLabel(control: string): string {
+    const keys: Record<string, string> = {
+      name: 'Contact.Field.Name',
+      email: 'Contact.Field.Email',
+      message: 'Contact.Field.Message',
+    };
+    return keys[control] ? this.i18n.t(keys[control]) : control;
+  }
+
   private triggerPulse() {
     this.pulse = false;
     requestAnimationFrame(() => {
@@ -230,9 +255,10 @@ export class ContactComponent implements OnInit, OnDestroy {
       if(firstInvalidKey){
         const ctrl = this.form.get(firstInvalidKey);
         if(ctrl?.errors){
-          if(ctrl.errors['required']) this.lastErrorSummary = `${firstInvalidKey} is required.`;
-          else if(ctrl.errors['email']) this.lastErrorSummary = `Enter a valid email.`;
-          else if(ctrl.errors['minlength']) this.lastErrorSummary = `${firstInvalidKey} is too short.`;
+          const field = this.fieldLabel(firstInvalidKey);
+          if(ctrl.errors['required']) this.lastErrorSummary = this.i18n.t('Contact.Error.FieldRequired', { field });
+          else if(ctrl.errors['email']) this.lastErrorSummary = this.i18n.t('Contact.Error.EmailInvalidSummary');
+          else if(ctrl.errors['minlength']) this.lastErrorSummary = this.i18n.t('Contact.Error.FieldTooShort', { field });
         }
         // Take the visitor to the field that needs fixing instead of leaving them to find it.
         this.formEl?.nativeElement

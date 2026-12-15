@@ -1,8 +1,9 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ChatService } from '../../../services/chat/chat.service';
 import { Subscription } from 'rxjs';
 import { ChatMessage } from '../../../models/chat/chat-message.model';
@@ -12,9 +13,10 @@ import { ChatMessage } from '../../../models/chat/chat-message.model';
  * is honest about that — it is not an assistant, and it says when nobody is around.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-chat-widget',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './chat-widget.component.html',
   styleUrls: ['./chat-widget.component.css']
 })
