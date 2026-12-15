@@ -1,20 +1,20 @@
 <section class="content-page" aria-labelledby="sitemap-title">
-  <h1 id="sitemap-title">Sitemap (Human Readable)</h1>
-  <app-loading-state *ngIf="loading" variant="rows" [count]="5" message="Loading sitemap…"></app-loading-state>
+  <h1 id="sitemap-title">{{ 'Sitemap.Title' | translate }}</h1>
+  <app-loading-state *ngIf="loading" variant="rows" [count]="5" [message]="'Sitemap.Loading' | translate"></app-loading-state>
 
-  <p class="notice notice-error" role="alert" *ngIf="!loading && error">{{ raw }}</p>
+  <p class="notice notice-error" role="alert" *ngIf="!loading && error">{{ 'Sitemap.Error' | translate }}</p>
 
   <ul class="url-list" *ngIf="!loading && !error">
     <li *ngFor="let u of urls">
       <a [href]="u.loc" target="_blank" rel="noopener">{{ u.loc }}</a>
       <span class="url-meta" *ngIf="u.changefreq || u.priority">
-        <span class="chip" *ngIf="u.changefreq">{{ u.changefreq }}</span>
-        <span class="chip" *ngIf="u.priority">priority {{ u.priority }}</span>
+        <span class="chip" *ngIf="u.changefreq">{{ freqLabel(u.changefreq) | translate }}</span>
+        <span class="chip" *ngIf="u.priority">{{ 'Sitemap.Priority' | translate: { value: u.priority } }}</span>
       </span>
     </li>
   </ul>
   <details class="raw" *ngIf="!loading && !error">
-    <summary>Raw XML</summary>
+    <summary>{{ 'Sitemap.Raw' | translate }}</summary>
     <pre>{{ raw }}</pre>
   </details>
 </section>

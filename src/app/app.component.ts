@@ -1,17 +1,31 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { RuntimeConfigService } from './services/general/runtime-config.service';
 import { I18nService } from './services/general/i18n.service';
 import { Location } from '@angular/common';
 import { CommandPaletteComponent, CommandItem } from './components/general/command-palette/command-palette.component';
 import { environment } from 'src/environments/environment';
+import { Subject, takeUntil } from 'rxjs';
+
+/** Command palette entries → translation keys. */
+const PALETTE_LABELS = {
+  home: 'Palette.GoHome',
+  about: 'Palette.GoAbout',
+  experience: 'Palette.GoExperience',
+  contact: 'Palette.GoContact',
+  blog: 'Palette.OpenBlog',
+  admin: 'Palette.OpenAdmin',
+  resume: 'Palette.DownloadResume',
+  github: 'Palette.OpenGithub',
+} as const;
 
 
 import { VisitorDetail } from './models/admin/visitor/visitor-detail';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
   standalone: false,
   templateUrl: './app.component.html',
@@ -38,6 +52,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
   /** Set in ngOnDestroy, so async work that resolves later can bail out. */
   private destroyed = false;
+  private readonly destroyed$ = new Subject<void>();
   private beforePrintHandler?: () => void;
   private afterPrintHandler?: () => void;
   visitorData: VisitorDetail={
@@ -61,14 +76,16 @@ export class AppComponent implements OnInit, OnDestroy {
     private runtimeConfig: RuntimeConfigService,
     private i18n: I18nService) {
     /*
-      No hard-coded language any more. The central runtime config loads first (it carries the
-      language-persistence key and the poll interval), then the localisation client resolves the
-      visitor's language — stored choice → browser preference → the server's default — and tells
-      ngx-translate to load it through ApiTranslateLoader.
+      No hard-coded language. `bootstrap()` applies the visitor's language synchronously — the
+      shared `ks_lang` cookie, else the browser/system language — so the first paint is already in
+      the right language, from the bundled assets/i18n file if the API is slow or down. Once the
+      central runtime config has loaded, `init()` re-resolves with the site's admin policy
+      (forceLocale, default) and starts the localisation client.
 
       Both steps fail soft: if the API is unreachable, ngx-translate still renders from the bundled
       assets/i18n base, so the site never shows raw key names.
     */
+    this.i18n.bootstrap();
     this.runtimeConfig.load().subscribe(() => this.i18n.init().subscribe());
 
     this.visitorData = this.getVisitorInfo();
@@ -95,18 +112,8 @@ export class AppComponent implements OnInit, OnDestroy {
   };
 
   ngOnInit(): void {
-    // Update title from route data on navigation
-    const appTitle = 'Keshav Singh — Portfolio';
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
-        let child = this.route.firstChild;
-        while (child?.firstChild) {
-          child = child.firstChild;
-        }
-        const routeTitle = child?.snapshot.data?.['title'] as string | undefined;
-        this.titleService.setTitle(routeTitle || appTitle);
-      }
-    });
+    // The document title and meta description are set, translated, by AppRoutingModule via
+    // SeoService. This component used to set the title too, from the untranslated route data.
     window.addEventListener('scroll', this.onWindowScroll, { passive: true });
 
     // Print handling: ensure readable light palette while preserving accent contrast
@@ -130,24 +137,35 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Initialize command palette items after first tick
     setTimeout(() => {
-      const items: CommandItem[] = [
-        { id:'home', label:'Go: Home', action: () => window.scrollTo({ top:0, behavior:'smooth' }) },
-        { id:'about', label:'Go: About', action: () => document.getElementById('about')?.scrollIntoView({ behavior:'smooth' }) },
-        { id:'experience', label:'Go: Experience', action: () => document.getElementById('experience')?.scrollIntoView({ behavior:'smooth' }) },
-        { id:'contact', label:'Go: Contact', action: () => document.getElementById('contact')?.scrollIntoView({ behavior:'smooth' }) },
-        { id:'blog', label:'Open Blog', hint: environment.blogUrl, action: () => window.open(environment.blogUrl, '_blank') },
-        { id:'admin', label:'Open Admin', hint: environment.adminUrl, action: () => window.open(environment.adminUrl, '_blank') },
-        { id:'resume', label:'Download Resume', action: () => document.querySelector('app-header a[title="resume"]')?.dispatchEvent(new MouseEvent('click', { bubbles:true })) },
-        { id:'github', label:'Open GitHub', hint: 'github.com/keshavsingh4522', action: () => window.open('https://github.com/keshavsingh4522', '_blank') },
-      ];
-      this.palette?.setCommands(items);
+      // Labels are re-read whenever the language (or its strings) change, so the palette follows
+      // the active language like the rest of the page.
+      this.translateService
+        .stream(Object.values(PALETTE_LABELS))
+        .pipe(takeUntil(this.destroyed$))
+        .subscribe((labels: Record<string, string>) => this.palette?.setCommands(this.commands(labels)));
       // Dynamically load chat widget to bypass template compilation issue
       this.loadChatWidget();
     });
   }
 
+  private commands(labels: Record<string, string>): CommandItem[] {
+    const label = (id: keyof typeof PALETTE_LABELS) => labels[PALETTE_LABELS[id]] ?? PALETTE_LABELS[id];
+    return [
+      { id:'home', label: label('home'), action: () => window.scrollTo({ top:0, behavior:'smooth' }) },
+      { id:'about', label: label('about'), action: () => document.getElementById('about')?.scrollIntoView({ behavior:'smooth' }) },
+      { id:'experience', label: label('experience'), action: () => document.getElementById('experience')?.scrollIntoView({ behavior:'smooth' }) },
+      { id:'contact', label: label('contact'), action: () => document.getElementById('contact')?.scrollIntoView({ behavior:'smooth' }) },
+      { id:'blog', label: label('blog'), hint: environment.blogUrl, action: () => window.open(environment.blogUrl, '_blank') },
+      { id:'admin', label: label('admin'), hint: environment.adminUrl, action: () => window.open(environment.adminUrl, '_blank') },
+      { id:'resume', label: label('resume'), action: () => { void this.router.navigateByUrl('/resume'); } },
+      { id:'github', label: label('github'), hint: 'github.com/keshavsingh4522', action: () => window.open('https://github.com/keshavsingh4522', '_blank') },
+    ];
+  }
+
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.destroyed$.next();
+    this.destroyed$.complete();
     window.removeEventListener('scroll', this.onWindowScroll);
     if(this.beforePrintHandler){
       window.removeEventListener('beforeprint', this.beforePrintHandler);

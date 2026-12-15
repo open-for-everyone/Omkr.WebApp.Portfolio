@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
-import { DEFAULT_EXPERIENCE } from 'src/app/models/content/site-content.defaults';
+import { DEFAULT_EXPERIENCE, DEFAULT_EXPERIENCE_HI, byLocale } from 'src/app/models/content/site-content.defaults';
 import { ExperienceItem } from 'src/app/models/content/site-content.model';
 import { PortfolioContentService } from 'src/app/services/content/portfolio-content.service';
 import { StructuredContentService } from 'src/app/services/content/structured-content.service';
@@ -18,13 +18,14 @@ import { StructuredContentService } from 'src/app/services/content/structured-co
  * It now renders what was already being downloaded, bullets and links included.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-experience',
   templateUrl: './experience.component.html',
   styleUrls: ['./experience.component.css'],
 })
 export class ExperienceComponent implements OnInit, OnDestroy {
-  title = 'Experience';
+  title = '';
   items: ExperienceItem[] = DEFAULT_EXPERIENCE;
 
   private readonly destroyed$ = new Subject<void>();
@@ -35,12 +36,14 @@ export class ExperienceComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    // First paint in the active language, before the translate store has loaded.
+    this.items = this.structured.pick(byLocale(DEFAULT_EXPERIENCE, DEFAULT_EXPERIENCE_HI));
     this.content.experience$
       .pipe(takeUntil(this.destroyed$))
       .subscribe((items) => (this.items = items));
 
     this.structured
-      .text('Experience.Title', 'Experience')
+      .text('Experience.Title', byLocale('Experience', 'कार्य अनुभव'))
       .pipe(takeUntil(this.destroyed$))
       .subscribe((title) => (this.title = title));
   }

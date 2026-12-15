@@ -124,7 +124,8 @@ export class GithubService {
     return {
       id: `github:${repo.id}`,
       title: this.humanise(repo.name),
-      summary: repo.description?.trim() || 'No description provided on GitHub.',
+      // Empty when GitHub has none: the card renders a translated "no description" line instead.
+      summary: repo.description?.trim() || '',
       tags,
       link: repo.html_url,
       demoUrl: repo.homepage?.trim() ? repo.homepage.trim() : undefined,

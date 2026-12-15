@@ -13,7 +13,7 @@
         target="_blank"
         rel="noopener noreferrer"
         (click)="analyticsService.sendAnalyticEvent('open_blog', 'blog', 'view_all')">
-        Visit the blog
+        {{ 'Blog.VisitAll' | translate }}
         <mat-icon inline aria-hidden="true">arrow_forward</mat-icon>
       </a>
     </div>
@@ -40,7 +40,7 @@
             <li class="badge-pill" *ngFor="let tag of post.tags">{{ tag }}</li>
           </ul>
           <span class="post-cta" aria-hidden="true">
-            Read <mat-icon inline>arrow_forward</mat-icon>
+            {{ 'Blog.Read' | translate }} <mat-icon inline>arrow_forward</mat-icon>
           </span>
         </a>
       </li>

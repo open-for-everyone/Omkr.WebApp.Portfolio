@@ -1,4 +1,4 @@
-import { APP_INITIALIZER, NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -44,6 +44,7 @@ import { SessionTimeoutDialogComponent } from './components/general/session-time
 import { GlobalLoaderComponent } from './components/general/global-loader/global-loader.component';
 import { LoadingStateComponent } from './components/general/loading-state/loading-state.component';
 import { LoadingInterceptor } from './interceptors/loading.interceptor';
+import { LocaleDatePipe, LocaleNumberPipe } from './pipes/locale-format.pipe';
 
 export function initializeMsal(msalService: MsalService) {
   return () => msalService.initialize();
@@ -101,6 +102,8 @@ export function ApiTranslateLoaderFactory(http: HttpClient): TranslateLoader {
     MaterialModule,
     GlobalLoaderComponent,
     LoadingStateComponent,
+    LocaleDatePipe,
+    LocaleNumberPipe,
     // Initiate the MSAL library with the MSAL configuration object
     MsalModule.forRoot(new PublicClientApplication(msalConfig),
       {
@@ -114,6 +117,14 @@ export function ApiTranslateLoaderFactory(http: HttpClient): TranslateLoader {
     )
   ],
   providers: [
+    /*
+      zone.js is loaded (angular.json polyfills) and every component updates fields from RxJS
+      subscriptions, which only re-render under zone-based change detection. Since Angular 21 an
+      NgModule bootstrap defaults to zoneless, so those updates were silently dropped: the projects
+      grid stayed on its skeleton after GitHub answered, and a language switch left subscription-fed
+      text (section titles, timeline, nav) in the old language until some unrelated event.
+    */
+    provideZoneChangeDetection({ eventCoalescing: true }),
     ...provideTranslateService({
       loader: provideTranslateLoader(ApiTranslateLoader),
     }),

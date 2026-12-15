@@ -14,7 +14,7 @@
           </span>
           <h3>{{ cat.label }}</h3>
         </div>
-        <ul class="badges" [attr.aria-label]="cat.label + ' technologies'">
+        <ul class="badges" [attr.aria-label]="'Skills.TechAria' | translate: { label: cat.label }">
           <li class="badge-pill" *ngFor="let s of cat.skills">{{ s }}</li>
         </ul>
       </div>

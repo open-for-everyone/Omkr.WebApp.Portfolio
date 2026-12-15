@@ -1,6 +1,7 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { BlogPostSummary } from 'src/app/models/content/site-content.model';
+import { byLocale } from 'src/app/models/content/site-content.defaults';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
 import { BlogFeedService } from 'src/app/services/content/blog-feed.service';
 import { StructuredContentService } from 'src/app/services/content/structured-content.service';
@@ -21,13 +22,14 @@ const POST_LIMIT = 6;
  * publication dates, so any claim about recency would be invented. See {@link BlogFeedService}.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-blog-posts',
   templateUrl: './blog-posts.component.html',
   styleUrls: ['./blog-posts.component.css'],
 })
 export class BlogPostsComponent implements OnInit, OnDestroy {
-  title = 'From the blog';
+  title = '';
   posts: BlogPostSummary[] = [];
   loading = true;
 
@@ -63,7 +65,7 @@ export class BlogPostsComponent implements OnInit, OnDestroy {
       });
 
     this.structured
-      .text('Blog.Title', 'From the blog')
+      .text('Blog.Title', byLocale('From the blog', 'ब्लॉग से'))
       .pipe(takeUntil(this.destroyed$))
       .subscribe((title) => (this.title = title));
   }

@@ -1,8 +1,9 @@
-<div class="cookie-banner" *ngIf="visible" role="dialog" aria-live="polite" aria-label="Cookie consent">
+<div class="cookie-banner" *ngIf="visible" role="dialog" aria-live="polite" [attr.aria-label]="'Cookie.Aria' | translate">
   <div class="cookie-text">
     <p>
-      This site uses essentials and optional analytics to improve the experience.
-      See our <a routerLink="/cookie-policy">Cookie Policy</a> and <a routerLink="/privacy-policy">Privacy Policy</a>.
+      {{ 'Cookie.Intro' | translate }}
+      <a routerLink="/cookie-policy">{{ 'Legal.CookiePolicy.Title' | translate }}</a> {{ 'Cookie.And' | translate }}
+      <a routerLink="/privacy-policy">{{ 'Legal.PrivacyPolicy.Title' | translate }}</a> {{ 'Cookie.End' | translate }}
     </p>
 
     <!-- Once a choice exists, the panel becomes a place to change it — one switch per purpose. -->
@@ -10,22 +11,22 @@
       <label class="cookie-choice">
         <input type="checkbox" [checked]="isAllowed('analytics')"
                (change)="toggle('analytics', $any($event.target).checked)">
-        <span>Analytics — anonymous page view counts</span>
+        <span>{{ 'Cookie.Analytics' | translate }}</span>
       </label>
       <label class="cookie-choice">
         <input type="checkbox" [checked]="isAllowed('geolocation')"
                (change)="toggle('geolocation', $any($event.target).checked)">
-        <span>Location — only when you press “Use my location” on the contact form</span>
+        <span>{{ 'Cookie.Location' | translate }}</span>
       </label>
     </div>
   </div>
 
   <div class="cookie-actions">
-    <button type="button" mat-stroked-button color="primary" (click)="rejectAll()">Decline all</button>
-    <button type="button" mat-raised-button color="accent" (click)="acceptAll()">Accept all</button>
-    <button type="button" mat-button *ngIf="reviewing" (click)="close()">Done</button>
+    <button type="button" mat-stroked-button color="primary" (click)="rejectAll()">{{ 'Cookie.DeclineAll' | translate }}</button>
+    <button type="button" mat-raised-button color="accent" (click)="acceptAll()">{{ 'Cookie.AcceptAll' | translate }}</button>
+    <button type="button" mat-button *ngIf="reviewing" (click)="close()">{{ 'Cookie.Done' | translate }}</button>
   </div>
-  <button type="button" class="cookie-close" title="Close" (click)="close()" aria-label="Close">
+  <button type="button" class="cookie-close" [title]="'Common.Close' | translate" (click)="close()" [attr.aria-label]="'Common.Close' | translate">
     <span aria-hidden="true">×</span>
   </button>
 

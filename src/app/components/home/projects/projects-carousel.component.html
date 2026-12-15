@@ -12,22 +12,22 @@
           [(ngModel)]="query"
           (ngModelChange)="applyFilter()"
           (keydown.escape)="clearQuery()"
-          placeholder="Search projects…"
-          aria-label="Search projects"
+          [placeholder]="'Projects.SearchPlaceholder' | translate"
+          [attr.aria-label]="'Projects.SearchAria' | translate"
           aria-controls="projects-results" />
-        <button type="button" class="clear-btn" *ngIf="query" (click)="clearQuery()" aria-label="Clear search">
+        <button type="button" class="clear-btn" *ngIf="query" (click)="clearQuery()" [attr.aria-label]="'Projects.ClearSearch' | translate">
           <mat-icon aria-hidden="true">close</mat-icon>
         </button>
       </div>
 
-      <div class="tag-row" role="group" aria-label="Filter by tag">
+      <div class="tag-row" role="group" [attr.aria-label]="'Projects.FilterByTag' | translate">
         <button
           type="button"
           class="tag-btn"
           [class.active]="!selectedTag"
           [attr.aria-pressed]="!selectedTag"
           (click)="selectTag(null)">
-          All
+          {{ 'Projects.All' | translate }}
         </button>
         <button
           type="button"
@@ -59,10 +59,10 @@
     -->
     <p class="status-line" aria-live="polite" *ngIf="!loading && !isEmpty">
       <span [class.visually-hidden]="!isFiltering">
-        Showing {{ filtered.length }} of {{ projects.length }} projects
+        {{ 'Projects.Showing' | translate: { shown: (filtered.length | localeNumber), total: (projects.length | localeNumber) } }}
       </span>
       <button type="button" class="status-reset" *ngIf="isFiltering && filtered.length" (click)="clearFilters()">
-        Reset filters
+        {{ 'Projects.ResetFilters' | translate }}
       </button>
     </p>
 
@@ -73,7 +73,7 @@
           <img
             *ngIf="p.image; else placeholder"
             [src]="p.image"
-            [alt]="p.title + ' preview'"
+            [alt]="'Projects.PreviewAlt' | translate: { title: p.title }"
             loading="lazy"
             decoding="async"
             width="800"
@@ -85,14 +85,14 @@
             </div>
           </ng-template>
 
-          <span class="ribbon" *ngIf="p.featured">Featured</span>
+          <span class="ribbon" *ngIf="p.featured">{{ 'Projects.Featured' | translate }}</span>
 
           <div class="project-overlay">
             <!--
               Out of the tab order: the Details and Open buttons below do the same, and an invisible
               overlay used to take keyboard focus without ever appearing.
             -->
-            <button type="button" class="overlay-action" tabindex="-1" (click)="openDetails(p)" [attr.aria-label]="'Details of ' + p.title">
+            <button type="button" class="overlay-action" tabindex="-1" (click)="openDetails(p)" [attr.aria-label]="'Projects.DetailsOf' | translate: { title: p.title }">
               <mat-icon aria-hidden="true">info</mat-icon>
             </button>
             <a
@@ -102,7 +102,7 @@
               target="_blank"
               rel="noopener noreferrer"
               tabindex="-1"
-              [attr.aria-label]="'Open ' + p.title + ' repository'">
+              [attr.aria-label]="'Projects.OpenRepo' | translate: { title: p.title }">
               <mat-icon aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
@@ -113,18 +113,18 @@
 
           <p class="project-meta" *ngIf="p.source === 'github'">
             <span *ngIf="p.language">{{ p.language }}</span>
-            <span *ngIf="p.stars !== undefined">★ {{ p.stars }}</span>
+            <span *ngIf="p.stars !== undefined" [attr.aria-label]="'Projects.Stars' | translate: { count: (p.stars | localeNumber) }">★ {{ p.stars | localeNumber }}</span>
           </p>
 
-          <p class="project-desc">{{ p.summary }}</p>
+          <p class="project-desc">{{ p.summary || ('Projects.NoDescription' | translate) }}</p>
 
           <ul class="badges" *ngIf="p.tags.length">
             <li class="badge-pill" *ngFor="let t of p.tags">{{ t }}</li>
           </ul>
 
           <div class="project-actions">
-            <button mat-button type="button" color="primary" (click)="openDetails(p)" [attr.aria-label]="'Details of ' + p.title">
-              Details
+            <button mat-button type="button" color="primary" (click)="openDetails(p)" [attr.aria-label]="'Projects.DetailsOf' | translate: { title: p.title }">
+              {{ 'Projects.Details' | translate }}
             </button>
             <a
               mat-button
@@ -133,8 +133,8 @@
               target="_blank"
               rel="noopener noreferrer"
               class="btn-outline-accent"
-              [attr.aria-label]="'Open ' + p.title + ' (opens in a new tab)'">
-              Open <mat-icon inline aria-hidden="true">open_in_new</mat-icon>
+              [attr.aria-label]="'Projects.OpenNewTab' | translate: { title: p.title }">
+              {{ 'Projects.Open' | translate }} <mat-icon inline aria-hidden="true">open_in_new</mat-icon>
             </a>
           </div>
         </div>
@@ -144,14 +144,14 @@
     <!-- Filter matched nothing -->
     <div class="empty-state" *ngIf="isFilteredEmpty">
       <mat-icon aria-hidden="true">search_off</mat-icon>
-      <p>No projects match your filter.</p>
-      <button mat-stroked-button type="button" class="btn-outline-accent" (click)="clearFilters()">Clear filters</button>
+      <p>{{ 'Projects.NoMatch' | translate }}</p>
+      <button mat-stroked-button type="button" class="btn-outline-accent" (click)="clearFilters()">{{ 'Projects.ClearFilters' | translate }}</button>
     </div>
 
     <!-- Nothing published and GitHub unavailable -->
     <div class="empty-state" *ngIf="isEmpty">
       <mat-icon aria-hidden="true">folder_open</mat-icon>
-      <p>Projects are not available right now.</p>
+      <p>{{ 'Projects.Unavailable' | translate }}</p>
     </div>
   </div>
 </section>

@@ -3,10 +3,15 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map, shareReplay, switchMap } from 'rxjs/operators';
 import {
   DEFAULT_ABOUT_PARAGRAPHS,
+  DEFAULT_ABOUT_PARAGRAPHS_HI,
   DEFAULT_EXPERIENCE,
+  DEFAULT_EXPERIENCE_HI,
   DEFAULT_NAV,
+  DEFAULT_NAV_HI,
   DEFAULT_PROJECTS,
   DEFAULT_SKILLS,
+  DEFAULT_SKILLS_HI,
+  byLocale,
 } from 'src/app/models/content/site-content.defaults';
 import {
   ExperienceItem,
@@ -59,19 +64,19 @@ export class PortfolioContentService {
   ) {
     this.aboutParagraphs$ = this.structured.textList(
       'AboutMe.Paragraphs',
-      DEFAULT_ABOUT_PARAGRAPHS,
+      byLocale(DEFAULT_ABOUT_PARAGRAPHS, DEFAULT_ABOUT_PARAGRAPHS_HI),
     );
 
     this.skills$ = this.structured
-      .mapList('Skills.Categories', DEFAULT_SKILLS, (raw) => this.toSkillCategory(raw))
+      .mapList('Skills.Categories', byLocale(DEFAULT_SKILLS, DEFAULT_SKILLS_HI), (raw) => this.toSkillCategory(raw))
       .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
     this.experience$ = this.structured
-      .mapList('Experience.Jobs', DEFAULT_EXPERIENCE, (raw) => this.toExperienceItem(raw))
+      .mapList('Experience.Jobs', byLocale(DEFAULT_EXPERIENCE, DEFAULT_EXPERIENCE_HI), (raw) => this.toExperienceItem(raw))
       .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
     this.nav$ = this.structured
-      .mapList('Navigation.Items', DEFAULT_NAV, (raw) => this.toNavLink(raw))
+      .mapList('Navigation.Items', byLocale(DEFAULT_NAV, DEFAULT_NAV_HI), (raw) => this.toNavLink(raw))
       .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
     this.curatedProjects$ = this.structured

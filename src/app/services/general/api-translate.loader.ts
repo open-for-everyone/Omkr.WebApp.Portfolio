@@ -44,12 +44,18 @@ export class ApiTranslateLoader implements TranslateLoader {
    * Structured blocks to fetch and flatten into the store, keyed by the prefix the templates use.
    * Adding one here is all it takes for a new structured section to become per-locale and editable.
    */
-  private static readonly STRUCTURED: ReadonlyArray<{ contentKey: string; prefix: string }> = [
-    { contentKey: 'about', prefix: 'AboutMe' },
-    { contentKey: 'experience', prefix: 'Experience' },
-    { contentKey: 'skills', prefix: 'Skills' },
-    { contentKey: 'projects', prefix: 'Projects' },
-    { contentKey: 'navigation', prefix: 'Navigation' },
+  /**
+   * `strictLocale` blocks are dropped when the server answers with a different language than the one
+   * asked for (its fallback when a Hindi row is not published): the compiled-in default has a Hindi
+   * version for each of them, and an English timeline on a Hindi page is exactly the mix to avoid.
+   * Curated projects have no such default, so their fallback is kept rather than losing the cards.
+   */
+  private static readonly STRUCTURED: ReadonlyArray<{ contentKey: string; prefix: string; strictLocale: boolean }> = [
+    { contentKey: 'about', prefix: 'AboutMe', strictLocale: true },
+    { contentKey: 'experience', prefix: 'Experience', strictLocale: true },
+    { contentKey: 'skills', prefix: 'Skills', strictLocale: true },
+    { contentKey: 'projects', prefix: 'Projects', strictLocale: false },
+    { contentKey: 'navigation', prefix: 'Navigation', strictLocale: true },
   ];
 
   constructor(private http: HttpClient) {}
@@ -77,7 +83,11 @@ export class ApiTranslateLoader implements TranslateLoader {
             `${base}/website-content/public/portfolio/${block.contentKey}?locale=${encodeURIComponent(lang)}`,
           )
           .pipe(
-            map((content) => this.parseStructured(content, block.prefix)),
+            map((content) =>
+              block.strictLocale && content?.locale && content.locale !== lang
+                ? {}
+                : this.parseStructured(content, block.prefix),
+            ),
             // A block that isn't published yet is simply absent; the offline base still covers it.
             catchError(() => of<Record<string, unknown>>({})),
           ),

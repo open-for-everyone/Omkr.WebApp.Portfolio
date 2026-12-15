@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">{{ 'App.SkipToContent' | translate }}</a>
 
 <!--
   Header, progress bar and footer live here rather than inside HomeComponent.
@@ -25,9 +25,9 @@
 <!-- Cookie consent banner -->
 <app-cookie-consent></app-cookie-consent>
 
-<button mat-fab class="back-to-top" type="button" aria-label="Back to top" (click)="scrollToTop()" [class.show]="showBackToTop" [attr.aria-hidden]="!showBackToTop">
+<button mat-fab class="back-to-top" type="button" [attr.aria-label]="'App.BackToTop' | translate" (click)="scrollToTop()" [class.show]="showBackToTop" [attr.aria-hidden]="!showBackToTop">
 	<mat-icon>arrow_upward</mat-icon>
-	<span class="visually-hidden">Back to top</span>
+	<span class="visually-hidden">{{ 'App.BackToTop' | translate }}</span>
 </button>
 
 <!-- Chat Support Widget dynamically injected -->

@@ -21,10 +21,10 @@
         <div class="form-result" *ngIf="sendState === 'sent'; else formBody" role="status" tabindex="-1" #resultEl>
           <mat-icon aria-hidden="true">mark_email_read</mat-icon>
           <div>
-            <p class="form-result-title">Message sent</p>
-            <p>Thanks! I will get back to you soon.</p>
+            <p class="form-result-title">{{ 'Contact.Sent.Title' | translate }}</p>
+            <p>{{ 'Contact.Sent.Body' | translate }}</p>
             <button mat-stroked-button type="button" class="btn-outline-accent" (click)="startOver()">
-              Send another message
+              {{ 'Contact.SendAnother' | translate }}
             </button>
           </div>
         </div>
@@ -32,42 +32,42 @@
         <ng-template #formBody>
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate #formEl>
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Name</mat-label>
+              <mat-label>{{ 'Contact.Field.Name' | translate }}</mat-label>
               <input matInput formControlName="name" autocomplete="name" required>
               <mat-icon matSuffix aria-hidden="true">person</mat-icon>
-              <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
-              <mat-error *ngIf="form.get('name')?.hasError('minlength')">At least 2 characters</mat-error>
+              <mat-error *ngIf="form.get('name')?.hasError('required')">{{ 'Contact.Error.NameRequired' | translate }}</mat-error>
+              <mat-error *ngIf="form.get('name')?.hasError('minlength')">{{ 'Contact.Error.MinChars' | translate: { min: (2 | localeNumber) } }}</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Email</mat-label>
+              <mat-label>{{ 'Contact.Field.Email' | translate }}</mat-label>
               <input matInput type="email" formControlName="email" autocomplete="email" inputmode="email" required>
               <mat-icon matSuffix aria-hidden="true">mail</mat-icon>
-              <mat-error *ngIf="form.get('email')?.hasError('required')">Email is required</mat-error>
-              <mat-error *ngIf="form.get('email')?.hasError('email')">Enter a valid email</mat-error>
+              <mat-error *ngIf="form.get('email')?.hasError('required')">{{ 'Contact.Error.EmailRequired' | translate }}</mat-error>
+              <mat-error *ngIf="form.get('email')?.hasError('email')">{{ 'Contact.Error.EmailInvalid' | translate }}</mat-error>
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Message</mat-label>
+              <mat-label>{{ 'Contact.Field.Message' | translate }}</mat-label>
               <textarea matInput rows="5" formControlName="message" autocomplete="off" required></textarea>
               <mat-icon matSuffix aria-hidden="true">chat</mat-icon>
               <!-- Shows how far there is to go before the minimum, rather than only failing on submit. -->
-              <mat-hint align="end">{{ messageLength }} / {{ messageMinLength }}+</mat-hint>
-              <mat-error *ngIf="form.get('message')?.hasError('required')">Message is required</mat-error>
-              <mat-error *ngIf="form.get('message')?.hasError('minlength')">At least {{ messageMinLength }} characters</mat-error>
+              <mat-hint align="end">{{ messageLength | localeNumber }} / {{ messageMinLength | localeNumber }}+</mat-hint>
+              <mat-error *ngIf="form.get('message')?.hasError('required')">{{ 'Contact.Error.MessageRequired' | translate }}</mat-error>
+              <mat-error *ngIf="form.get('message')?.hasError('minlength')">{{ 'Contact.Error.MinChars' | translate: { min: (messageMinLength | localeNumber) } }}</mat-error>
             </mat-form-field>
 
             <!-- Failed send: inline and persistent, with the retry right there. -->
             <div class="notice notice-error form-error" *ngIf="sendState === 'error'" role="alert">
-              <span>Failed to send message. Try again, or email me directly.</span>
+              <span>{{ 'Contact.SendFailed' | translate }}</span>
               <button mat-button type="button" (click)="submit()" [disabled]="submitting">
                 <mat-icon aria-hidden="true">refresh</mat-icon>
-                Retry
+                {{ 'Contact.Retry' | translate }}
               </button>
             </div>
 
             <p class="privacy-note">
-              <small>By contacting me, you agree your details are used to respond. See the <a routerLink="/privacy-policy">Privacy Policy</a>.</small>
+              <small>{{ 'Contact.Privacy.Before' | translate }} <a routerLink="/privacy-policy">{{ 'Legal.PrivacyPolicy.Title' | translate }}</a> {{ 'Contact.Privacy.After' | translate }}</small>
             </p>
 
             <!--
@@ -79,12 +79,12 @@
                 [disabled]="submitting" [attr.aria-busy]="submitting">
                 <span class="btn-spin" *ngIf="submitting" aria-hidden="true"></span>
                 <mat-icon *ngIf="!submitting" aria-hidden="true">send</mat-icon>
-                <span>{{ submitting ? 'Sending…' : 'Send Message' }}</span>
+                <span>{{ (submitting ? 'Contact.Sending' : 'Contact.SendMessage') | translate }}</span>
               </button>
               <a mat-button color="accent" [href]="mailtoHref"
                 (click)="analyticsService.sendAnalyticEvent('click_send_mail','contact','email')">
                 <mat-icon aria-hidden="true">alternate_email</mat-icon>
-                <span>Email directly</span>
+                <span>{{ 'Contact.EmailDirectly' | translate }}</span>
               </a>
             </div>
             <div class="visually-hidden" aria-live="assertive">{{ lastErrorSummary }}</div>
@@ -95,12 +95,12 @@
       <div class="map-col glass-card">
         <h3 class="map-title">
           <mat-icon aria-hidden="true">place</mat-icon>
-          Share a location <span class="optional">(optional)</span>
+          {{ 'Contact.Map.Title' | translate }} <span class="optional">{{ 'Contact.Map.Optional' | translate }}</span>
         </h3>
 
         <div class="map-search">
           <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
-            <mat-label>Search a place</mat-label>
+            <mat-label>{{ 'Contact.Map.Search' | translate }}</mat-label>
             <input #searchEl matInput type="search" [formControl]="searchControl" [matAutocomplete]="auto">
             <mat-icon matSuffix aria-hidden="true">search</mat-icon>
           </mat-form-field>
@@ -114,19 +114,19 @@
 
         <div class="map-wrapper">
           <ng-container *ngIf="mapUrl; else inWrapperFallback">
-            <iframe title="Selected location on a map" [src]="mapUrl | safeUrl" loading="lazy"
+            <iframe [title]="'Contact.Map.IframeTitle' | translate" [src]="mapUrl | safeUrl" loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"></iframe>
           </ng-container>
           <ng-template #inWrapperFallback>
             <div class="map-fallback">
               <mat-icon aria-hidden="true">map</mat-icon>
               <p *ngIf="locationAllowed; else locationOff">
-                Search a place above, or press “Use my location”. Sharing it is optional.
+                {{ 'Contact.Map.Hint' | translate }}
               </p>
               <ng-template #locationOff>
                 <p>
-                  Location sharing is off, so no map is shown. You can still contact me — or
-                  <button type="button" class="link-btn" (click)="openConsent()">turn it on</button>.
+                  {{ 'Contact.Map.Off' | translate }}
+                  <button type="button" class="link-btn" (click)="openConsent()">{{ 'Contact.Map.TurnOn' | translate }}</button>{{ 'Contact.Map.OffEnd' | translate }}
                 </p>
               </ng-template>
             </div>
@@ -137,26 +137,26 @@
           <button mat-stroked-button color="primary" type="button" (click)="togglePin()"
             [attr.aria-pressed]="isPinned">
             <mat-icon aria-hidden="true">{{ isPinned ? 'push_pin' : 'location_searching' }}</mat-icon>
-            <span>{{ isPinned ? 'Unpin' : 'Pin' }}</span>
+            <span>{{ (isPinned ? 'Contact.Map.Unpin' : 'Contact.Map.Pin') | translate }}</span>
           </button>
           <button mat-stroked-button color="accent" class="btn-outline-accent" type="button"
             (click)="useMyLocation()">
             <mat-icon aria-hidden="true">my_location</mat-icon>
-            <span>Use my location</span>
+            <span>{{ 'Contact.Map.UseMyLocation' | translate }}</span>
           </button>
         </div>
 
         <div class="map-status" aria-live="polite" [class.pulse]="pulse" id="map-status" role="status">
           <mat-icon class="status-pin" [class.pinned]="isPinned" aria-hidden="true">room</mat-icon>
           <span class="status-text">{{ selectionLabel }}</span>
-          <span class="status-meta" *ngIf="accuracy">± {{ accuracy | number:'1.0-0' }} m</span>
+          <span class="status-meta" *ngIf="accuracy">{{ 'Contact.Map.Accuracy' | translate: { value: (accuracy | localeNumber) } }}</span>
           <span class="status-chip" *ngIf="selectionSource">
-            {{ selectionSource === 'search' ? 'Search' : selectionSource === 'gps' ? 'GPS' : 'Auto' }}
+            {{ 'Contact.Map.Source.' + selectionSource | translate }}
           </span>
           <button mat-button color="warn" type="button" class="status-clear" (click)="clearSelection()"
             *ngIf="latitude && longitude">
             <mat-icon aria-hidden="true">clear</mat-icon>
-            Clear
+            {{ 'Contact.Map.Clear' | translate }}
           </button>
         </div>
       </div>

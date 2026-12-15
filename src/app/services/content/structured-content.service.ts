@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { I18nService } from '../general/i18n.service';
 
 /**
  * Reads the structured (non-scalar) blocks that {@link ApiTranslateLoader} merges into the
@@ -18,9 +19,29 @@ import { map } from 'rxjs/operators';
  * Reads use `translate.stream()`, so switching language re-emits and the section re-renders without
  * a reload.
  */
+/**
+ * A compiled-in default, either one value for every language or a function of the active language
+ * (`'hi'` / `'en'`) — so a Hindi visitor whose content block is not published still gets Hindi.
+ */
+export type ContentFallback<T> = T | ((lang: string) => T);
+
 @Injectable({ providedIn: 'root' })
 export class StructuredContentService {
-  constructor(private translate: TranslateService) {}
+  constructor(
+    private translate: TranslateService,
+    private i18n: I18nService,
+  ) {}
+
+  /**
+   * Resolves a {@link ContentFallback} for the language that is active right now. Reads the
+   * {@link I18nService} locale rather than ngx-translate's, which only changes once the language's
+   * strings have finished loading — too late for a first paint.
+   */
+  pick<T>(fallback: ContentFallback<T>): T {
+    return typeof fallback === 'function'
+      ? (fallback as (lang: string) => T)(this.i18n.locale)
+      : fallback;
+  }
 
   /**
    * A list of objects, validated and normalised item by item.
@@ -31,18 +52,18 @@ export class StructuredContentService {
    */
   mapList<T>(
     key: string,
-    fallback: T[],
+    fallback: ContentFallback<T[]>,
     mapItem: (raw: Record<string, unknown>) => T | null,
   ): Observable<T[]> {
     return this.translate.stream(key).pipe(
       map((value: unknown) => {
-        if (!Array.isArray(value)) return fallback;
+        if (!Array.isArray(value)) return this.pick(fallback);
         const cleaned = value
           .filter(StructuredContentService.isRecord)
           .map(mapItem)
           .filter((item): item is T => item !== null);
         // An entirely invalid list means the payload is wrong, not that the section is empty.
-        return cleaned.length > 0 ? cleaned : fallback;
+        return cleaned.length > 0 ? cleaned : this.pick(fallback);
       }),
     );
   }
@@ -53,12 +74,12 @@ export class StructuredContentService {
    * @param key      translate key
    * @param fallback used when the key is missing or holds no usable strings
    */
-  textList(key: string, fallback: string[]): Observable<string[]> {
+  textList(key: string, fallback: ContentFallback<string[]>): Observable<string[]> {
     return this.translate.stream(key).pipe(
       map((value: unknown) => {
-        if (!Array.isArray(value)) return fallback;
+        if (!Array.isArray(value)) return this.pick(fallback);
         const cleaned = StructuredContentService.toStringArray(value);
-        return cleaned.length > 0 ? cleaned : fallback;
+        return cleaned.length > 0 ? cleaned : this.pick(fallback);
       }),
     );
   }
@@ -69,13 +90,13 @@ export class StructuredContentService {
    * @param key      translate key
    * @param fallback used when the key resolves to nothing, or to itself
    */
-  text(key: string, fallback: string): Observable<string> {
+  text(key: string, fallback: ContentFallback<string>): Observable<string> {
     return this.translate.stream(key).pipe(
       map((value: unknown) => {
-        if (typeof value !== 'string') return fallback;
+        if (typeof value !== 'string') return this.pick(fallback);
         const trimmed = value.trim();
         // ngx-translate echoes the key back when it has no entry for it.
-        if (!trimmed || trimmed === key) return fallback;
+        if (!trimmed || trimmed === key) return this.pick(fallback);
         return trimmed;
       }),
     );

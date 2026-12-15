@@ -6,9 +6,9 @@
     class="brand"
     [routerLink]="['/']"
     fragment="homeHeader"
-    [attr.aria-label]="brandName + ' — home'"
+    [attr.aria-label]="'Header.HomeAria' | translate: { name: brandName }"
     (click)="analyticsService.sendAnalyticEvent('click_brand', 'header', 'home')">
-    <img [src]="profile.logoUrl" [alt]="brandName + ' logo'" class="brandImg" width="36" height="36" decoding="async" />
+    <img [src]="profile.logoUrl" [alt]="'Header.LogoAlt' | translate: { name: brandName }" class="brandImg" width="36" height="36" decoding="async" />
   </a>
 
   <span class="spacer"></span>
@@ -16,7 +16,7 @@
   <nav
     class="nav-links"
     [class.open]="!isNavbarCollapsed"
-    aria-label="Primary"
+    [attr.aria-label]="'Header.PrimaryNav' | translate"
     id="primary-navigation">
     <ng-container *ngFor="let link of navLinks; trackBy: trackNav">
       <!-- An external entry is a real anchor; routing it would send the visitor to the home page. -->
@@ -53,8 +53,8 @@
       mat-icon-button
       class="hide-sm"
       [href]="telHref"
-      [title]="'Call ' + profile.name"
-      [attr.aria-label]="'Call ' + profile.name">
+      [title]="'Header.Call' | translate: { name: profile.name }"
+      [attr.aria-label]="'Header.Call' | translate: { name: profile.name }">
       <mat-icon>phone</mat-icon>
     </a>
 
@@ -66,7 +66,7 @@
       target="_blank"
       rel="noopener noreferrer"
       title="WhatsApp"
-      aria-label="Message on WhatsApp">
+      [attr.aria-label]="'Header.WhatsAppAria' | translate">
       <mat-icon>chat</mat-icon>
     </a>
 
@@ -88,7 +88,8 @@
           mat-menu-item
           *ngFor="let language of i18n.locales"
           (click)="selectLanguage(language.code)"
-          [attr.aria-current]="language.code === i18n.locale ? 'true' : null">
+          [attr.aria-current]="language.code === i18n.locale ? 'true' : null"
+          [attr.lang]="language.code">
           <span aria-hidden="true" class="lang-icon">{{ language.icon }}</span>
           {{ language.nativeName }}
         </button>
@@ -102,8 +103,8 @@
     <button
       mat-icon-button
       [matMenuTriggerFor]="displayMenu"
-      aria-label="Display settings"
-      title="Display settings"
+      [attr.aria-label]="'Header.DisplaySettings' | translate"
+      [title]="'Header.DisplaySettings' | translate"
       aria-haspopup="true">
       <mat-icon>{{ display.isLight ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>
@@ -111,7 +112,7 @@
     <mat-menu #displayMenu="matMenu" xPosition="before" yPosition="below" class="display-menu">
       <button mat-menu-item (click)="toggleTheme()" [attr.aria-pressed]="display.isLight">
         <mat-icon>{{ display.isLight ? 'dark_mode' : 'light_mode' }}</mat-icon>
-        <span>{{ display.isLight ? 'Dark theme' : 'Light theme' }}</span>
+        <span>{{ (display.isLight ? 'Header.DarkTheme' : 'Header.LightTheme') | translate }}</span>
       </button>
 
       <button
@@ -119,7 +120,7 @@
         (click)="toggleHighContrast()"
         [attr.aria-pressed]="display.isHighContrast">
         <mat-icon>{{ display.isHighContrast ? 'invert_colors' : 'invert_colors_off' }}</mat-icon>
-        <span>High contrast: {{ display.isHighContrast ? 'on' : 'off' }}</span>
+        <span>{{ (display.isHighContrast ? 'Header.HighContrastOn' : 'Header.HighContrastOff') | translate }}</span>
       </button>
 
       <button
@@ -127,14 +128,14 @@
         (click)="toggleReduceMotion()"
         [attr.aria-pressed]="display.isReducedMotion">
         <mat-icon>{{ display.isReducedMotion ? 'slow_motion_video' : 'animation' }}</mat-icon>
-        <span>Reduce motion: {{ display.isReducedMotion ? 'on' : 'off' }}</span>
+        <span>{{ (display.isReducedMotion ? 'Header.ReduceMotionOn' : 'Header.ReduceMotionOff') | translate }}</span>
       </button>
     </mat-menu>
 
     <button
       mat-icon-button
       [matMenuTriggerFor]="profileMenu"
-      aria-label="Profile menu"
+      [attr.aria-label]="'Header.ProfileMenu' | translate"
       aria-haspopup="true"
       [matTooltip]="sessionCountdown"
       matTooltipPosition="below">
@@ -143,19 +144,19 @@
 
     <mat-menu #profileMenu="matMenu" xPosition="before" yPosition="below" class="profile-dropdown">
       <a mat-menu-item [routerLink]="['/resume']">
-        <mat-icon>description</mat-icon><span>Resume</span>
+        <mat-icon>description</mat-icon><span>{{ 'Header.cvBtn' | translate }}</span>
       </a>
-      <button mat-menu-item (click)="openExternal(blogUrl)" aria-label="Open Blog">
-        <mat-icon>article</mat-icon><span>Blog</span>
+      <button mat-menu-item (click)="openExternal(blogUrl)" [attr.aria-label]="'Header.OpenBlog' | translate">
+        <mat-icon>article</mat-icon><span>{{ 'Header.Blog' | translate }}</span>
       </button>
-      <button mat-menu-item (click)="openExternal(adminUrl)" aria-label="Open Admin">
-        <mat-icon>admin_panel_settings</mat-icon><span>Admin</span>
+      <button mat-menu-item (click)="openExternal(adminUrl)" [attr.aria-label]="'Header.OpenAdmin' | translate">
+        <mat-icon>admin_panel_settings</mat-icon><span>{{ 'Header.Admin' | translate }}</span>
       </button>
-      <button mat-menu-item *ngIf="!loginDisplay" (click)="login('en')" aria-label="Login">
-        <mat-icon>login</mat-icon><span>Login</span>
+      <button mat-menu-item *ngIf="!loginDisplay" (click)="login(i18n.locale)">
+        <mat-icon>login</mat-icon><span>{{ 'Header.Login' | translate }}</span>
       </button>
-      <button mat-menu-item *ngIf="loginDisplay" (click)="logout()" aria-label="Logout">
-        <mat-icon>logout</mat-icon><span>Logout</span>
+      <button mat-menu-item *ngIf="loginDisplay" (click)="logout()">
+        <mat-icon>logout</mat-icon><span>{{ 'Header.Logout' | translate }}</span>
       </button>
     </mat-menu>
   </div>
@@ -167,7 +168,7 @@
     type="button"
     class="menu-toggle"
     (click)="toggleNavbar()"
-    aria-label="Menu"
+    [attr.aria-label]="'Header.Menu' | translate"
     [attr.aria-expanded]="!isNavbarCollapsed"
     aria-controls="primary-navigation">
     <mat-icon>{{ isNavbarCollapsed ? 'menu' : 'close' }}</mat-icon>

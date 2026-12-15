@@ -1,8 +1,8 @@
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
-import { Subject, takeUntil } from 'rxjs';
-import { DEFAULT_PROFILE } from 'src/app/models/content/site-content.defaults';
+import { Subject, combineLatest, takeUntil } from 'rxjs';
+import { DEFAULT_PROFILE, localizedRoles } from 'src/app/models/content/site-content.defaults';
 import { NavLink, SiteProfile, SocialLink } from 'src/app/models/content/site-content.model';
 import { AnalyticService } from 'src/app/services/Analytics/analytic.service';
 import { PortfolioContentService } from 'src/app/services/content/portfolio-content.service';
@@ -10,6 +10,7 @@ import { ProfileService } from 'src/app/services/content/profile.service';
 import { ConsentService } from 'src/app/services/general/consent.service';
 import { IconRegistryService } from 'src/app/services/general/icon-registry.service';
 import { RuntimeConfigService } from 'src/app/services/general/runtime-config.service';
+import { I18nService } from 'src/app/services/general/i18n.service';
 import { environment } from 'src/environments/environment';
 
 /**
@@ -24,6 +25,7 @@ import { environment } from 'src/environments/environment';
  * to the console on every construction.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-footer',
   templateUrl: './footer.component.html',
@@ -45,6 +47,8 @@ export class FooterComponent implements OnInit, OnDestroy {
   profile: SiteProfile = DEFAULT_PROFILE;
   socials: SocialLink[] = [];
   navLinks: NavLink[] = [];
+  /** The profile's roles in the active language; the first is the tagline. */
+  roles: string[] = DEFAULT_PROFILE.roles;
 
   readonly currentYear = new Date().getFullYear();
 
@@ -57,6 +61,7 @@ export class FooterComponent implements OnInit, OnDestroy {
     private content: PortfolioContentService,
     private icons: IconRegistryService,
     private config: RuntimeConfigService,
+    private i18n: I18nService,
   ) {}
 
   get blogUrl(): string {
@@ -72,9 +77,12 @@ export class FooterComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.profileService.profile$
+    combineLatest([this.profileService.profile$, this.i18n.locale$])
       .pipe(takeUntil(this.destroyed$))
-      .subscribe((profile) => (this.profile = profile));
+      .subscribe(([profile, locale]) => {
+        this.profile = profile;
+        this.roles = localizedRoles(profile.roles, locale);
+      });
 
     this.profileService.footerSocials$
       .pipe(takeUntil(this.destroyed$))

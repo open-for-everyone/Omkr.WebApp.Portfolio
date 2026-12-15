@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConsentService } from 'src/app/services/general/consent.service';
 import { PageViewService } from 'src/app/services/PageView/page-view.service';
@@ -16,6 +16,7 @@ import { PageViewService } from 'src/app/services/PageView/page-view.service';
  * SEO call here.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-home',
   templateUrl: './home.component.html',
